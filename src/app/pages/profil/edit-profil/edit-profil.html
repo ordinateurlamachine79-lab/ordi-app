@@ -1,0 +1,354 @@
+<div class="edit-shell">
+    <!-- Barre supérieure -->
+    <header class="edit-header">
+        <button type="button" class="icon-btn" (click)="goBack()" aria-label="Retour">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M19 12H5M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+        </button>
+
+        <h1 class="header-title">
+            @switch (view()) {
+            @case ('main') { Profil }
+            @case ('name') { Nom }
+            @case ('infos') { Infos }
+            @case ('handle') { Nom de profil }
+            @case ('handle-privacy') { Me contacter à l'aide de mon nom de profil }
+            @case ('links') { Liens }
+            }
+        </h1>
+
+        @if (view() === 'infos') {
+        <button type="button" class="check-fab" (click)="saveInfos()" [disabled]="saving()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+                <path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+        </button>
+        } @else if (view() === 'handle') {
+        <button type="button" class="text-action" (click)="sheet.set('handle-actions')">
+            Modifier
+        </button>
+        }
+    </header>
+
+    <!-- 1. VUE PRINCIPALE : PROFIL -->
+    @if (view() === 'main') {
+    <main class="edit-body">
+        <div class="avatar-section">
+            <div class="avatar-wrapper">
+                @if (authService.userProfile()?.photoUrl) {
+                <img [src]="authService.userProfile()?.photoUrl" alt="Photo de profil" />
+                } @else {
+                <span class="avatar-initial">
+                    {{ (authService.userProfile()?.username || 'O').charAt(0).toUpperCase() }}
+                </span>
+                }
+
+                <label class="camera-badge" title="Changer la photo">
+                    <input type="file" accept="image/*" hidden (change)="onPhotoSelected($event)" />
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                        <circle cx="12" cy="13" r="4" />
+                    </svg>
+                </label>
+            </div>
+        </div>
+
+        <div class="info-list">
+            <!-- Nom -->
+            <button type="button" class="info-row" (click)="view.set('name')">
+                <span class="row-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                    </svg>
+                </span>
+                <div class="row-content">
+                    <span class="row-label">Nom</span>
+                    <span class="row-value">{{ authService.userProfile()?.username || 'Non défini' }}</span>
+                </div>
+            </button>
+
+            <!-- Infos -->
+            <button type="button" class="info-row" (click)="view.set('infos')">
+                <span class="row-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 16v-4M12 8h.01" stroke-linecap="round" />
+                    </svg>
+                </span>
+                <div class="row-content">
+                    <span class="row-label">Infos</span>
+                    <span class="row-value" [class.accent-text]="!authService.userProfile()?.infoText">
+                        {{ authService.userProfile()?.infoText || 'Définir les infos' }}
+                    </span>
+                </div>
+            </button>
+
+            <!-- Nom de profil réservé (@) -->
+            <button type="button" class="info-row" (click)="view.set('handle')">
+                <span class="row-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                        <circle cx="12" cy="12" r="4" />
+                        <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94" />
+                    </svg>
+                </span>
+                <div class="row-content">
+                    <span class="row-label">Nom de profil réservé</span>
+                    <span class="row-value" [class.accent-text]="!authService.userProfile()?.handle">
+                        {{ authService.userProfile()?.handle || 'Définir un @nom' }}
+                    </span>
+                </div>
+            </button>
+
+            <!-- Numéro OrdiApp unique à 3 chiffres (non modifiable) -->
+            <button type="button" class="info-row" (click)="copyOrdiNumber()">
+                <span class="row-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                        <path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18" stroke-linecap="round" />
+                    </svg>
+                </span>
+                <div class="row-content">
+                    <span class="row-label">Numéro OrdiApp (unique)</span>
+                    <span class="row-value number-badge">
+                        {{ authService.userProfile()?.ordiNumber || '---' }}
+                        <small>{{ copied() ? 'Copié' : 'Appuyer pour copier' }}</small>
+                    </span>
+                </div>
+            </button>
+
+            <!-- Liens -->
+            <button type="button" class="info-row" (click)="view.set('links')">
+                <span class="row-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                    </svg>
+                </span>
+                <div class="row-content">
+                    <span class="row-label">Liens</span>
+                    <span class="row-value" [class.accent-text]="!linksList.length">
+                        {{ linksList.length ? linksList.length + ' lien(s) ajouté(s)' : 'Ajouter des liens' }}
+                    </span>
+                </div>
+            </button>
+        </div>
+    </main>
+    }
+
+    <!-- 2. VUE NOM -->
+    @if (view() === 'name') {
+    <main class="edit-body padded-view">
+        <div class="floating-field">
+            <label for="nameField">Votre nom</label>
+            <input id="nameField" type="text" maxlength="25" [(ngModel)]="nameInput" placeholder="Entrez votre nom" />
+        </div>
+        <div class="char-counter">{{ nameInput.length }}/25</div>
+        <p class="helper-text">
+            Votre nom sera visible pour les personnes qui utilisent déjà OrdiApp et celles que vous
+            invitez à rejoindre l'application.
+        </p>
+
+        <div class="bottom-cta">
+            <button type="button" class="primary-pill-btn" (click)="saveName()" [disabled]="saving()">
+                {{ saving() ? 'Enregistrement...' : 'Enregistrer' }}
+            </button>
+        </div>
+    </main>
+    }
+
+    <!-- 3. VUE INFOS -->
+    @if (view() === 'infos') {
+    <main class="edit-body infos-grid">
+        <section class="infos-left">
+            <!-- Carte d'aperçu -->
+            <div class="preview-card">
+                <div class="preview-header">
+                    <div class="mini-avatar">
+                        @if (authService.userProfile()?.photoUrl) {
+                        <img [src]="authService.userProfile()?.photoUrl" alt="Avatar" />
+                        } @else {
+                        <span>{{ (authService.userProfile()?.username || 'O').charAt(0).toUpperCase() }}</span>
+                        }
+                    </div>
+                    <div class="preview-meta">
+                        <strong>{{ authService.userProfile()?.username }}</strong>
+                        <span>Voici comment les autres voient vos infos</span>
+                    </div>
+                </div>
+                <div class="preview-canvas">
+                    @if (infoInput) {
+                    <div class="status-bubble">{{ infoInput }}</div>
+                    }
+                </div>
+            </div>
+
+            <label class="section-caption">Ajouter vos infos</label>
+            <div class="status-input-box">
+                <input type="text" maxlength="80" [(ngModel)]="infoInput"
+                    placeholder="Partagez ce que vous faites..." />
+                @if (infoInput) {
+                <button type="button" class="clear-btn" (click)="infoInput = ''" aria-label="Effacer">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M15 9l-6 6M9 9l6 6" stroke-linecap="round" />
+                    </svg>
+                </button>
+                }
+            </div>
+
+            <div class="chips-group">
+                <button type="button" class="pill-chip" (click)="sheet.set('duration')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 6v6l4 2" stroke-linecap="round" />
+                    </svg>
+                    <span>{{ infoDuration }}</span>
+                </button>
+
+                <button type="button" class="pill-chip" (click)="sheet.set('visibility')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                    </svg>
+                    <span>{{ infoVisibility }}</span>
+                </button>
+            </div>
+        </section>
+
+        <section class="infos-right">
+            <span class="section-caption">Suggestions</span>
+            <div class="suggestions-list">
+                @for (item of suggestions; track item.id) {
+                <button type="button" class="suggestion-row" [class.selected]="infoInput === item.label"
+                    (click)="selectSuggestion(item.label)">
+                    <span class="sug-dot"></span>
+                    <span class="sug-label">{{ item.label }}</span>
+                    @if (infoInput === item.label) {
+                    <svg class="sug-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    }
+                </button>
+                }
+            </div>
+        </section>
+    </main>
+    }
+
+    <!-- 4. VUE NOM DE PROFIL (@) -->
+    @if (view() === 'handle') {
+    <main class="edit-body handle-view">
+        <div class="handle-hero">
+            <div class="at-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94" />
+                </svg>
+            </div>
+
+            @if (!handleEditing) {
+            <h2>{{ handleInput || 'Aucun nom de profil' }}</h2>
+            } @else {
+            <div class="handle-edit-inline">
+                <input type="text" [(ngModel)]="handleInput" placeholder="Ex: Ordinateur2002" />
+                <button type="button" class="primary-pill-btn compact" (click)="saveHandle()">
+                    Enregistrer
+                </button>
+            </div>
+            }
+
+            <p class="helper-text centered">
+                Votre nom de profil permet aux autres utilisateurs de vous retrouver sur OrdiApp sans
+                partager votre numéro unique à 3 chiffres.
+            </p>
+        </div>
+
+        <div class="divider"></div>
+
+        <button type="button" class="info-row" (click)="view.set('handle-privacy')">
+            <div class="row-content">
+                <span class="row-label">Me contacter à l'aide de mon nom de profil</span>
+                <span class="row-value">
+                    {{ handlePrivacy === 'everyone' ? 'Tout le monde' : 'Les personnes qui connaissent ma clé' }}
+                </span>
+            </div>
+        </button>
+    </main>
+    }
+
+    <!-- 5. CONFIDENTIALITÉ DU NOM DE PROFIL -->
+    @if (view() === 'handle-privacy') {
+    <main class="edit-body padded-view">
+        <p class="section-caption">Qui peut me contacter à l'aide de mon nom de profil</p>
+        <label class="radio-row" (click)="saveHandlePrivacy('everyone')">
+            <span class="radio-circle" [class.checked]="handlePrivacy === 'everyone'"></span>
+            <span>Tout le monde</span>
+        </label>
+        <label class="radio-row" (click)="saveHandlePrivacy('key')">
+            <span class="radio-circle" [class.checked]="handlePrivacy === 'key'"></span>
+            <span>Les personnes qui connaissent ma clé</span>
+        </label>
+    </main>
+    }
+
+    <!-- 6. VUE LIENS -->
+    @if (view() === 'links') {
+    <main class="edit-body padded-view">
+        <div class="link-add-row">
+            <input type="url" [(ngModel)]="newLinkInput" placeholder="https://votre-lien.com" />
+            <button type="button" class="primary-pill-btn compact" (click)="addLink()">Ajouter</button>
+        </div>
+
+        <div class="links-list">
+            @for (link of linksList; track $index) {
+            <div class="link-item">
+                <span>{{ link }}</span>
+                <button type="button" class="danger-link" (click)="removeLink($index)">Supprimer</button>
+            </div>
+            }
+        </div>
+    </main>
+    }
+
+    <!-- BOTTOM SHEETS -->
+    @if (sheet() !== 'none') {
+    <div class="sheet-backdrop" (click)="sheet.set('none')">
+        <div class="bottom-sheet" (click)="$event.stopPropagation()">
+            <div class="sheet-grip"></div>
+
+            @if (sheet() === 'duration') {
+            <h3 class="sheet-title">Durée</h3>
+            @for (d of durations; track d) {
+            <button type="button" class="radio-row" (click)="infoDuration = d">
+                <span class="radio-circle" [class.checked]="infoDuration === d"></span>
+                <span>{{ d }}</span>
+            </button>
+            }
+            <button type="button" class="primary-pill-btn" (click)="sheet.set('none')">Définir</button>
+            }
+
+            @if (sheet() === 'visibility') {
+            <h3 class="sheet-title">Qui peut voir mes infos</h3>
+            @for (v of visibilities; track v) {
+            <button type="button" class="radio-row" (click)="infoVisibility = v">
+                <span class="radio-circle" [class.checked]="infoVisibility === v"></span>
+                <span>{{ v }}</span>
+            </button>
+            }
+            <button type="button" class="primary-pill-btn" (click)="sheet.set('none')">Terminé</button>
+            }
+
+            @if (sheet() === 'handle-actions') {
+            <h3 class="sheet-title">Modifier le nom de profil</h3>
+            <button type="button" class="sheet-action-row" (click)="handleEditing = true; sheet.set('none')">
+                <span>Changer le nom de profil</span>
+            </button>
+            <button type="button" class="sheet-action-row danger" (click)="deleteHandle()">
+                <span>Supprimer le nom de profil</span>
+            </button>
+            }
+        </div>
+    </div>
+    }
+</div>

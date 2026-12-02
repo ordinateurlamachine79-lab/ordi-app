@@ -1,0 +1,58 @@
+<div class="phone-shell">
+    <header class="top-bar">
+        <button type="button" class="icon-btn" (click)="goBack()" aria-label="Retour">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+            </svg>
+        </button>
+
+        <button type="button" class="icon-btn" (click)="showHelp()" aria-label="Menu">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                <circle cx="12" cy="5" r="2" />
+                <circle cx="12" cy="12" r="2" />
+                <circle cx="12" cy="19" r="2" />
+            </svg>
+        </button>
+    </header>
+
+    <main class="phone-body">
+        <h1>Saisissez votre numéro OrdiApp</h1>
+
+        <p class="subtitle">
+            OrdiApp devra vérifier votre numéro à 3 chiffres avant de vous connecter à votre compte Google.
+            <a href="javascript:void(0)" (click)="showHelp()">Quel est mon numéro ?</a>
+        </p>
+
+        <div class="input-group">
+            <div class="country-row">
+                <span>OrdiApp (Cameroun)</span>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="#a63a3a">
+                    <polygon points="7 10 12 15 17 10" />
+                </svg>
+            </div>
+
+            <div class="number-row">
+                <div class="prefix-box">#</div>
+                <input type="tel" inputmode="numeric" maxlength="3" [ngModel]="ordiNumber()"
+                    (ngModelChange)="onNumberChange($event)" (keyup.enter)="continueToGoogleLogin()"
+                    placeholder="Numéro à 3 chiffres" autofocus />
+            </div>
+
+            @if (errorMsg()) {
+            <p class="error-text">{{ errorMsg() }}</p>
+            }
+        </div>
+
+        <button type="button" class="new-account-link" (click)="createNewAccount()">
+            Nouveau sur OrdiApp ? Créer un compte
+        </button>
+    </main>
+
+    <footer class="phone-footer">
+        <button type="button" class="next-btn" [disabled]="!isValidNumber() || isLoading()"
+            (click)="continueToGoogleLogin()">
+            {{ isLoading() ? 'Connexion...' : 'Suivant' }}
+        </button>
+    </footer>
+</div>

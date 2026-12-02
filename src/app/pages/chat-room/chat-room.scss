@@ -1,0 +1,13 @@
+.chat-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    background-color: #efeae2;
+    background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23d9d2c5' stroke-width='1.2' opacity='0.55'%3E%3Ccircle cx='18' cy='18' r='6'/%3E%3Cpath d='M52 14h14v10H56l-4 4V14z'/%3E%3Cpath d='M14 58l6-10 6 10H14z'/%3E%3Ccircle cx='58' cy='58' r='5'/%3E%3Cpath d='M36 36l4 4m0-4l-4 4'/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: repeat;
+    position: relative;
+    overflow: hidden;
+}

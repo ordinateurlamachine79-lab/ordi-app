@@ -1,0 +1,187 @@
+<div class="call-shell" [class.video-mode]="callType() === 'video'">
+    <audio #remoteAudio autoplay></audio>
+
+    @if (callType() === 'video') {
+    <video #remoteVideo class="remote-video" autoplay playsinline></video>
+    <video #localVideo class="local-video" autoplay playsinline muted></video>
+    }
+
+    <!-- En-tête : Réduire | Nom + Chiffrement + Statut | Ajouter un participant -->
+    <header class="call-top-bar">
+        <button type="button" class="top-circle-btn" (click)="openChat()" aria-label="Réduire">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="4 14 10 14 10 20" />
+                <polyline points="20 10 14 10 14 4" />
+                <line x1="14" y1="10" x2="21" y2="3" />
+                <line x1="3" y1="21" x2="10" y2="14" />
+            </svg>
+        </button>
+
+        <div class="caller-meta">
+            <h1 class="caller-name">{{ contactName() }}</h1>
+            <span class="encrypt-row">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="5" y="11" width="14" height="10" rx="2" />
+                    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                </svg>
+                Chiffré de bout en bout
+            </span>
+            <span class="call-status">{{ statusLabel() }}</span>
+        </div>
+
+        <button type="button" class="top-circle-btn" aria-label="Ajouter un participant">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="8.5" cy="7" r="4" />
+                <line x1="20" y1="8" x2="20" y2="14" />
+                <line x1="17" y1="11" x2="23" y2="11" />
+            </svg>
+        </button>
+    </header>
+
+    <!-- Avatar centré (en mode audio) -->
+    @if (callType() === 'audio') {
+    <div class="center-avatar-wrap">
+        <div class="big-avatar">
+            @if (contactPhoto()) {
+            <img [src]="contactPhoto()" [alt]="contactName()" />
+            } @else {
+            {{ contactName().charAt(0).toUpperCase() }}
+            }
+        </div>
+    </div>
+    }
+
+    <!-- Panneau de contrôles en bas -->
+    @if (callType() === 'audio') {
+    <section class="controls-card">
+        <div class="controls-grid">
+            <button type="button" class="grid-item" (click)="toggleSpeaker()">
+                <span class="ctrl-circle" [class.active]="isSpeakerOn()">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" />
+                    </svg>
+                </span>
+                <span class="ctrl-label">Haut-parleur</span>
+            </button>
+
+            <button type="button" class="grid-item" (click)="toggleVideoMode()">
+                <span class="ctrl-circle">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="23 7 16 12 23 17 23 7" />
+                        <rect x="1" y="5" width="15" height="14" rx="2" />
+                    </svg>
+                </span>
+                <span class="ctrl-label">Vidéo</span>
+            </button>
+
+            <button type="button" class="grid-item" (click)="toggleMute()">
+                <span class="ctrl-circle" [class.active]="callService.isMuted()">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                        <line x1="12" y1="19" x2="12" y2="23" />
+                        @if (callService.isMuted()) {
+                        <line x1="2" y1="2" x2="22" y2="22" />
+                        }
+                    </svg>
+                </span>
+                <span class="ctrl-label">Désactiver le micro</span>
+            </button>
+
+            <button type="button" class="grid-item" (click)="isMoreOpen.set(!isMoreOpen())">
+                <span class="ctrl-circle">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                        <circle cx="5" cy="12" r="2" />
+                        <circle cx="12" cy="12" r="2" />
+                        <circle cx="19" cy="12" r="2" />
+                    </svg>
+                </span>
+                <span class="ctrl-label">Plus</span>
+            </button>
+
+            <button type="button" class="grid-item" (click)="isMoreOpen.set(true)">
+                <span class="ctrl-circle">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="4" width="20" height="14" rx="2" />
+                        <polyline points="12 14 12 8" />
+                        <polyline points="9 11 12 8 15 11" />
+                    </svg>
+                </span>
+                <span class="ctrl-label">Partager</span>
+            </button>
+
+            <button type="button" class="grid-item" (click)="endCall()">
+                <span class="ctrl-circle hangup">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
+                        stroke-width="2.2">
+                        <path
+                            d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 2 4.11 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91" />
+                    </svg>
+                </span>
+                <span class="ctrl-label">Terminer</span>
+            </button>
+        </div>
+    </section>
+    } @else {
+    <!-- Barre compacte en mode vidéo -->
+    <div class="video-controls-pill">
+        <button type="button" class="ctrl-circle sm" (click)="isMoreOpen.set(!isMoreOpen())">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                <circle cx="5" cy="12" r="2" />
+                <circle cx="12" cy="12" r="2" />
+                <circle cx="19" cy="12" r="2" />
+            </svg>
+        </button>
+        <button type="button" class="ctrl-circle sm" [class.active]="isSpeakerOn()" (click)="toggleSpeaker()">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            </svg>
+        </button>
+        <button type="button" class="ctrl-circle sm" [class.active]="callService.isCameraOff()"
+            (click)="toggleVideoMode()">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="23 7 16 12 23 17 23 7" />
+                <rect x="1" y="5" width="15" height="14" rx="2" />
+            </svg>
+        </button>
+        <button type="button" class="ctrl-circle sm" [class.active]="callService.isMuted()" (click)="toggleMute()">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+            </svg>
+        </button>
+        <button type="button" class="ctrl-circle sm hangup" (click)="endCall()">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path
+                    d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 2 4.11 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91" />
+            </svg>
+        </button>
+    </div>
+    }
+
+    <!-- Menu Plus (Partager l'écran / Envoyer un message) -->
+    @if (isMoreOpen()) {
+    <div class="more-backdrop" (click)="isMoreOpen.set(false)"></div>
+    <div class="more-sheet">
+        <button type="button" class="more-option" (click)="isMoreOpen.set(false)">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="4" width="20" height="14" rx="2" />
+                <polyline points="12 14 12 8" />
+                <polyline points="9 11 12 8 15 11" />
+            </svg>
+            <span>Partager l'écran</span>
+        </button>
+        <button type="button" class="more-option" (click)="openChat()">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+            <span>Envoyer un message</span>
+        </button>
+    </div>
+    }
+</div>

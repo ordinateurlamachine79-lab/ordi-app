@@ -1,0 +1,112 @@
+<div class="picker-shell">
+    <header class="picker-header">
+        <button type="button" class="icon-btn" (click)="goBack()" aria-label="Retour">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M19 12H5M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+        </button>
+
+        <div class="header-titles">
+            <h1>
+                @switch (mode()) {
+                @case ('chat') { Nouvelle discussion }
+                @case ('group') { Nouveau groupe }
+                @case ('call') { Nouvel appel }
+                }
+            </h1>
+            <span>Recherchez par numéro à 3 chiffres</span>
+        </div>
+    </header>
+
+    @if (mode() === 'group') {
+    <div class="group-name-bar">
+        <input type="text" [ngModel]="groupName()" (ngModelChange)="groupName.set($event)"
+            placeholder="Nom du groupe (ex: Équipe Douala)..." />
+    </div>
+    }
+
+    <!-- Recherche par numéro à 3 chiffres -->
+    <div class="number-search-box">
+        <input type="tel" maxlength="3" [ngModel]="numberInput()" (ngModelChange)="numberInput.set($event)"
+            (keyup.enter)="findByNumber()" placeholder="Numéro OrdiApp (ex: 104)" />
+        <button type="button" class="find-btn" [disabled]="isSearching()" (click)="findByNumber()">
+            {{ isSearching() ? '...' : 'Trouver' }}
+        </button>
+    </div>
+
+    @if (searchError()) {
+    <p class="error-msg">{{ searchError() }}</p>
+    }
+
+    <main class="picker-body">
+        <!-- Résultat de la recherche (mode chat) -->
+        @if (foundUser(); as u) {
+        @if (mode() === 'chat') {
+        <p class="section-label">Utilisateur trouvé</p>
+        <button type="button" class="contact-row found" (click)="onContactClick(u)">
+            <div class="avatar">
+                @if (u.photoUrl) {
+                <img [src]="u.photoUrl" alt="" />
+                } @else {
+                <span>{{ u.username.charAt(0).toUpperCase() }}</span>
+                }
+            </div>
+            <div class="contact-info">
+                <strong>{{ u.username }}</strong>
+                <span>Numéro OrdiApp : {{ u.ordiNumber }} · Appuyez pour discuter</span>
+            </div>
+        </button>
+        }
+        }
+
+        <!-- Contacts avec qui tu as déjà échangé -->
+        @if (recentContacts().length > 0) {
+        <p class="section-label">Contacts récents</p>
+
+        @for (c of recentContacts(); track c.uid) {
+        <button type="button" class="contact-row" (click)="onContactClick(c)">
+            <div class="avatar">
+                @if (c.photoUrl) {
+                <img [src]="c.photoUrl" alt="" />
+                } @else {
+                <span>{{ c.username.charAt(0).toUpperCase() }}</span>
+                }
+            </div>
+
+            <div class="contact-info">
+                <strong>{{ c.username }}</strong>
+                <span>Numéro OrdiApp : {{ c.ordiNumber }}</span>
+            </div>
+
+            @if (mode() !== 'chat') {
+            <span class="check-circle" [class.checked]="isSelected(c.uid)"></span>
+            }
+        </button>
+        }
+        } @else if (!foundUser()) {
+        <p class="empty-msg">
+            Entrez le numéro à 3 chiffres d'un utilisateur pour démarrer un échange.
+        </p>
+        }
+    </main>
+
+    @if (mode() === 'group' && selectedCount() > 0) {
+    <footer class="action-bar">
+        <button type="button" class="primary-btn" [disabled]="!groupName().trim() || isCreating()"
+            (click)="createGroup()">
+            Créer le groupe ({{ selectedCount() }})
+        </button>
+    </footer>
+    }
+
+    @if (mode() === 'call' && selectedCount() > 0) {
+    <footer class="action-bar dual">
+        <button type="button" class="primary-btn" (click)="startCall('audio')">
+            Appel vocal ({{ selectedCount() }})
+        </button>
+        <button type="button" class="primary-btn video" (click)="startCall('video')">
+            Appel vidéo
+        </button>
+    </footer>
+    }
+</div>

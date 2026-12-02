@@ -1,0 +1,29 @@
+<div class="step-shell">
+    <div class="step-center">
+        <h1 class="step-title">Infos du profil</h1>
+        <p class="step-desc">Indiquez votre nom et choisissez une photo de profil facultative.</p>
+
+        <label class="avatar-picker">
+            @if (photoPreview()) {
+            <img [src]="photoPreview()" alt="Photo de profil" />
+            } @else {
+            <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#667781" stroke-width="1.8">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+            </svg>
+            }
+            <input type="file" accept="image/*" (change)="onPhotoSelected($event)" hidden />
+        </label>
+
+        <input type="text" class="name-input" placeholder="Saisissez votre nom" [ngModel]="username()"
+            (ngModelChange)="username.set($event)" />
+
+        @if (errorMessage()) {
+        <p class="error-msg">{{ errorMessage() }}</p>
+        }
+    </div>
+
+    <button type="button" class="primary-btn" [disabled]="isLoading()" (click)="onFinish()">
+        {{ isLoading() ? 'Création du compte...' : 'Suivant' }}
+    </button>
+</div>

@@ -1,0 +1,45 @@
+<div class="profile-shell">
+    @if (activeView() === 'main') {
+    <div class="scroll-content">
+        <app-profile-hero [contactName]="contactName()" [photoUrl]="contactPhoto()" [contactNumber]="contactNumber()"
+            [lastSeen]="lastSeen()" (back)="goBackToChat()" (call)="startCall($event)" (search)="goBackToChat()" />
+
+        @if (isGroup()) {
+        <app-profile-members [members]="groupMembers()" (addMembers)="createGroupWithContact()" />
+        } @else {
+        <app-profile-media-preview [mediaMessages]="mediaMessages()" (openStorage)="activeView.set('storage')" />
+        }
+        <app-profile-settings [mediaCount]="mediaMessages().length" [isChatLocked]="isChatLocked()"
+            (openStorage)="activeView.set('storage')" (openNotifications)="activeView.set('notifications')"
+            (toggleLock)="onToggleLock()" />
+
+        <app-profile-actions [contactName]="contactName()" [isFavorite]="isFavorite()"
+            (createGroup)="createGroupWithContact()" (toggleFavorite)="isFavorite.set(!isFavorite())" />
+    </div>
+    }
+
+    @if (activeView() === 'storage') {
+    <app-profile-storage [contactName]="contactName()" [mediaMessages]="mediaMessages()"
+        (back)="activeView.set('main')" />
+    }
+
+    @if (activeView() === 'notifications') {
+    <app-profile-notifications (back)="activeView.set('main')" />
+    }
+
+    @if (isLockModalOpen()) {
+    <div class="sheet-backdrop" (click)="isLockModalOpen.set(false)"></div>
+    <div class="bottom-sheet center">
+        <div class="sheet-handle"></div>
+        <div class="lock-illustration">
+            <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#a63a3a" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+        </div>
+        <h3>Verrouiller et masquer cette discussion</h3>
+        <p>Utilisez votre code d'accès pour ouvrir cette discussion et lire les notifications sur cet appareil.</p>
+        <button type="button" class="primary-pill-btn" (click)="confirmLock()">Continuer</button>
+    </div>
+    }
+</div>

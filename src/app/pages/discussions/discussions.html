@@ -1,0 +1,21 @@
+<div class="page-container">
+    <div class="items-list">
+        @for (item of filteredDiscussions(); track item.id) {
+        <app-chat-list-item [item]="item" (selectItem)="openChat($event)" />
+        } @empty {
+        @if (!isLoading()) {
+        <p class="empty-state">Aucune discussion pour le moment.</p>
+        }
+        }
+    </div>
+
+    <button type="button" class="fab" aria-label="Nouvelle discussion" routerLink="/select-contact"
+        [queryParams]="{ mode: 'chat' }">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            <line x1="12" y1="8" x2="12" y2="14" />
+            <line x1="9" y1="11" x2="15" y2="11" />
+        </svg>
+    </button>
+</div>

@@ -1,0 +1,150 @@
+:host {
+    display: flex;
+    justify-content: center;
+    min-height: 100dvh;
+    background: #111b21;
+}
+
+.phone-shell {
+    width: 100%;
+    max-width: 430px;
+    height: 100dvh;
+    background: #ffffff;
+    color: #111b21;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 24px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+.top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.icon-btn {
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #54656f;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+}
+
+.phone-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-top: 24px;
+}
+
+h1 {
+    font-size: 22px;
+    font-weight: 500;
+    color: #111b21;
+    margin: 0 0 12px;
+}
+
+.subtitle {
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #54656f;
+    max-width: 330px;
+    margin-bottom: 28px;
+
+    a {
+        color: #a63a3a;
+        text-decoration: none;
+        font-weight: 500;
+    }
+}
+
+.input-group {
+    width: 100%;
+    max-width: 270px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.country-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 4px;
+    border-bottom: 1.5px solid #a63a3a;
+    font-size: 15px;
+    color: #111b21;
+}
+
+.number-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    .prefix-box {
+        width: 54px;
+        padding: 8px 4px;
+        border-bottom: 1.5px solid #a63a3a;
+        font-size: 16px;
+        color: #54656f;
+        text-align: center;
+        flex-shrink: 0;
+    }
+
+    input {
+        flex: 1;
+        min-width: 0;
+        border: none;
+        border-bottom: 2px solid #a63a3a;
+        padding: 8px 4px;
+        font-size: 17px;
+        letter-spacing: 3px;
+        color: #111b21;
+        outline: none;
+        background: transparent;
+    }
+}
+
+.error-text {
+    font-size: 13px;
+    color: #dc2626;
+    margin-top: 4px;
+}
+
+.new-account-link {
+    margin-top: 28px;
+    border: none;
+    background: transparent;
+    color: #a63a3a;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.phone-footer {
+    padding-top: 16px;
+}
+
+.next-btn {
+    width: 100%;
+    height: 46px;
+    border: none;
+    border-radius: 999px;
+    background: #a63a3a;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:disabled {
+        background: #d1d7db;
+        color: #667781;
+        cursor: not-allowed;
+    }
+}

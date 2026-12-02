@@ -1,0 +1,14 @@
+@if (callService.incomingCall(); as incoming) {
+<div class="incoming-call-banner">
+    <div class="incoming-info">
+        <strong>{{ incoming.callerName }}</strong>
+        <span>Appel {{ incoming.type === 'video' ? 'vidéo' : 'vocal' }} entrant...</span>
+    </div>
+    <div class="incoming-actions">
+        <button type="button" class="btn-reject" (click)="rejectIncomingCall()">Refuser</button>
+        <button type="button" class="btn-accept" (click)="acceptIncomingCall()">Décrocher</button>
+    </div>
+</div>
+}
+
+<router-outlet />

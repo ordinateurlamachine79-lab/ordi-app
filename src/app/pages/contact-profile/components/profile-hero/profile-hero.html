@@ -1,0 +1,74 @@
+<header class="top-bar">
+    <button type="button" class="icon-btn" (click)="back.emit()" aria-label="Retour">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12" />
+            <polyline points="12 19 5 12 12 5" />
+        </svg>
+    </button>
+
+    <button type="button" class="icon-btn" (click)="isMenuOpen.set(!isMenuOpen())" aria-label="Menu">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+            <circle cx="12" cy="5" r="2" />
+            <circle cx="12" cy="12" r="2" />
+            <circle cx="12" cy="19" r="2" />
+        </svg>
+    </button>
+
+    @if (isMenuOpen()) {
+    <div class="backdrop" (click)="isMenuOpen.set(false)"></div>
+    <div class="dropdown-menu">
+        <button type="button" (click)="isMenuOpen.set(false)">Partager</button>
+        <button type="button" (click)="isMenuOpen.set(false)">Modifier</button>
+        <button type="button" (click)="isMenuOpen.set(false)">Vérifier le code de sécurité</button>
+    </div>
+    }
+</header>
+
+<!-- Identité -->
+<section class="hero-card">
+    <div class="big-avatar">
+        @if (photoUrl()) {
+        <img [src]="photoUrl()" [alt]="contactName()" />
+        } @else {
+        {{ contactName().charAt(0).toUpperCase() }}
+        }
+    </div>
+    <h1 class="contact-name">{{ contactName() }}</h1>
+    @if (contactNumber()) {
+    <p class="contact-number">{{ contactNumber() }}</p>
+    }
+    <p class="last-seen">{{ lastSeen() }}</p>
+
+    <div class="quick-actions">
+        <button type="button" class="quick-btn" (click)="call.emit('audio')">
+            <span class="circle-icon">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                        d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z" />
+                </svg>
+            </span>
+            <span>Voix</span>
+        </button>
+
+        <button type="button" class="quick-btn" (click)="call.emit('video')">
+            <span class="circle-icon">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="23 7 16 12 23 17 23 7" />
+                    <rect x="1" y="5" width="15" height="14" rx="2" />
+                </svg>
+            </span>
+            <span>Vidéo</span>
+        </button>
+
+        <button type="button" class="quick-btn" (click)="back.emit()">
+            <span class="circle-icon">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+            </span>
+            <span>Rechercher</span>
+        </button>
+    </div>
+</section>

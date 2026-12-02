@@ -1,0 +1,65 @@
+<div class="page-container">
+    <div class="items-list">
+        @for (item of filteredGroups(); track item.id) {
+        <div class="list-item" (click)="openChat(item.id)">
+            <div class="avatar">
+                @if (item.photoUrl) {
+                <img [src]="item.photoUrl" [alt]="item.name" />
+                } @else {
+                {{ item.avatar }}
+                }
+            </div>
+
+            <div class="item-body">
+                <div class="item-top">
+                    <span class="name">{{ item.name }}</span>
+                    <span class="time" [class.unread]="item.unreadCount > 0">{{ item.time }}</span>
+                </div>
+                <div class="item-bottom">
+                    <span class="preview">
+                        <span class="preview">
+                            @if (item.lastMessageStatus === 'sending') {
+                            <svg class="status-icon" viewBox="0 0 16 16" width="13" height="13" fill="none"
+                                stroke="#667781" stroke-width="1.6">
+                                <circle cx="8" cy="8" r="6.2" />
+                                <polyline points="8 4.5 8 8 10.5 9.5" />
+                            </svg>
+                            } @else if (item.lastMessageStatus === 'sent' || !item.lastMessageStatus) {
+                            <svg class="status-icon" viewBox="0 0 16 15" width="14" height="13" fill="none"
+                                stroke="#667781" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="2.5 8.5 6 12 13.5 4" />
+                            </svg>
+                            } @else {
+                            <svg class="status-icon" viewBox="0 0 20 15" width="16" height="13" fill="none"
+                                [attr.stroke]="item.lastMessageStatus === 'read' ? '#53bdeb' : '#667781'"
+                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="1.5 8.5 5 12 12.5 4" />
+                                <polyline points="6.5 8.5 10 12 17.5 4" />
+                            </svg>
+                            }
+                            <span class="preview-text">{{ item.lastMessage }}</span>
+                        </span>
+                        <span class="preview-text">{{ item.lastMessage }}</span>
+                    </span>
+                    @if (item.unreadCount > 0) {
+                    <span class="unread-badge">{{ item.unreadCount }}</span>
+                    }
+                </div>
+            </div>
+        </div>
+        } @empty {
+        <p class="empty-state">Aucun groupe pour le moment.</p>
+        }
+    </div>
+
+    <button type="button" class="fab" aria-label="Nouveau groupe" routerLink="/select-contact"
+        [queryParams]="{ mode: 'group' }">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <line x1="19" y1="8" x2="19" y2="14" />
+            <line x1="16" y1="11" x2="22" y2="11" />
+        </svg>
+    </button>
+</div>

@@ -1,0 +1,176 @@
+<header class="app-header">
+    <!-- MODE NORMAL (RECHERCHE FERMÉE) -->
+    @if (!searchService.isSearchOpen()) {
+    @if (currentRoute() === 'discussions') {
+    <div class="header-top">
+        <h1 class="brand-title">OrdiApp</h1>
+
+        <div class="header-actions">
+            <button type="button" class="icon-btn" aria-label="Appareil photo">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                    <circle cx="12" cy="13" r="4" />
+                </svg>
+            </button>
+
+            <button type="button" class="icon-btn" aria-label="Menu" (click)="toggleMenu()">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                    <circle cx="12" cy="5" r="2" />
+                    <circle cx="12" cy="12" r="2" />
+                    <circle cx="12" cy="19" r="2" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Barre de recherche déclencheur -->
+    <div class="search-block">
+        <div class="search-pill" (click)="openSearch()">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#667781" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <span class="search-placeholder">Rechercher...</span>
+        </div>
+    </div>
+    } @else {
+    <div class="header-top">
+        <h1 class="page-title">{{ currentRoute() === 'groupes' ? 'Groupes' : 'Appels' }}</h1>
+
+        <div class="header-actions">
+            <button type="button" class="icon-btn" aria-label="Rechercher" (click)="openSearch()">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+            </button>
+
+            <button type="button" class="icon-btn" aria-label="Menu" (click)="toggleMenu()">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                    <circle cx="12" cy="5" r="2" />
+                    <circle cx="12" cy="12" r="2" />
+                    <circle cx="12" cy="19" r="2" />
+                </svg>
+            </button>
+        </div>
+    </div>
+    }
+
+    <!-- BLOC DES 3 BOUTONS DE FILTRES (VISIBLE SUR TOUTES LES PAGES) -->
+    <div class="filters-bar">
+        <button type="button" class="filter-chip" [class.active]="searchService.activeFilter() === 'all'"
+            (click)="searchService.setFilter('all')">
+            {{ currentRoute() === 'discussions' ? 'Toutes' : 'Tous' }}
+        </button>
+
+        <button type="button" class="filter-chip" [class.active]="searchService.activeFilter() === 'unread'"
+            (click)="searchService.setFilter('unread')">
+            @if (currentRoute() === 'discussions') {
+            Non lues
+            } @else if (currentRoute() === 'groupes') {
+            Non lus
+            } @else {
+            Appels Manqués
+            }
+        </button>
+
+        <button type="button" class="filter-chip" [class.active]="searchService.activeFilter() === 'favorites'"
+            (click)="searchService.setFilter('favorites')">
+            Favoris
+        </button>
+    </div>
+    } @else {
+    <!-- MODE RECHERCHE ACTIF (LE BLOC SUPÉRIEUR ET LES 3 FILTRES DISPARAISSENT) -->
+    <div class="search-block full-replace">
+        <div class="search-pill">
+            <button type="button" class="back-btn" aria-label="Retour" (click)="closeSearch()">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#111b21" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12" />
+                    <polyline points="12 19 5 12 12 5" />
+                </svg>
+            </button>
+
+            @if (searchService.searchType() !== 'all') {
+            <span class="active-filter-badge">{{ searchService.activeChipLabel() }}</span>
+            }
+
+            <input type="text" [ngModel]="searchService.query()" (ngModelChange)="searchService.query.set($event)"
+                [placeholder]="currentRoute() === 'groupes' ? 'Rechercher un groupe...' : currentRoute() === 'appels' ? 'Nom, numéro à 3 chiffres...' : 'Rechercher...'"
+                autofocus />
+
+            @if (searchService.query() || searchService.searchType() !== 'all') {
+            <button type="button" class="back-btn" aria-label="Effacer" (click)="searchService.clearInput()">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#54656f" stroke-width="2.2"
+                    stroke-linecap="round">
+                    <path d="M18 6L6 18M6 6l12 12" />
+                </svg>
+            </button>
+            }
+        </div>
+
+        <!-- Filtres typés avec icônes SVG (Discussions & Groupes) -->
+        @if (currentRoute() !== 'appels' && searchService.searchType() === 'all') {
+        <div class="search-type-chips">
+            @for (chip of searchService.searchChips; track chip.id) {
+            <button type="button" class="type-chip" (click)="searchService.toggleType(chip.id)">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                    @switch (chip.id) {
+                    @case ('unread') {
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h10" />
+                    <circle cx="19" cy="5" r="2.5" fill="currentColor" />
+                    }
+                    @case ('photos') {
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="M21 15l-5-5L5 21" />
+                    }
+                    @case ('videos') {
+                    <rect x="2" y="5" width="15" height="14" rx="2" />
+                    <path d="M17 10l5-3v10l-5-3z" />
+                    }
+                    @case ('links') {
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                    }
+                    @case ('audio') {
+                    <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+                    <path
+                        d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+                    }
+                    @case ('documents') {
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <path d="M14 2v6h6M8 13h8M8 17h6" />
+                    }
+                    @case ('contacts') {
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M5 20a7 7 0 0 1 14 0" />
+                    }
+                    }
+                </svg>
+                <span>{{ chip.label }}</span>
+            </button>
+            }
+        </div>
+        }
+    </div>
+    }
+
+    <!-- Fenêtre contextuelle des 3 points -->
+    @if (isMenuOpen()) {
+    <div class="menu-backdrop" (click)="toggleMenu()"></div>
+    <div class="dropdown-menu">
+        @if (currentRoute() === 'appels') {
+        <button type="button">Effacer le journal d'appels</button>
+        <button type="button" (click)="goToSettings()">Paramètres</button>
+        } @else {
+        <button type="button" (click)="onNewGroup()">Nouveau groupe</button>
+        <button type="button" (click)="onMarkAllRead()">Tout lire</button>
+        <button type="button" (click)="goToSettings()">Paramètres</button>
+        }
+    </div>
+    }
+</header>

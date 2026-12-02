@@ -1,0 +1,52 @@
+<!-- ================= 3. SOUS-VUE : NOTIFICATIONS ================= -->
+<header class="top-bar border-bottom">
+    <div class="top-left">
+        <button type="button" class="icon-btn" (click)="back.emit()" aria-label="Retour">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+            </svg>
+        </button>
+        <h2 class="page-heading">Notifications</h2>
+    </div>
+</header>
+
+<div class="scroll-content white-bg">
+    <p class="notif-cat">Messages</p>
+    <div class="setting-row" (click)="muteMessages.set(!muteMessages())">
+        <div class="row-text"><span class="row-title">Mode silencieux</span></div>
+        <span class="toggle-switch" [class.on]="muteMessages()"><span class="knob"></span></span>
+    </div>
+    <div class="setting-row">
+        <div class="row-text">
+            <span class="row-title">Son de notification</span>
+            <span class="row-sub">Sonnerie par défaut</span>
+        </div>
+    </div>
+    <div class="setting-row">
+        <div class="row-text">
+            <span class="row-title">Vibreur</span>
+            <span class="row-sub">Par défaut</span>
+        </div>
+    </div>
+
+    <p class="notif-cat">Appels</p>
+    <div class="setting-row">
+        <div class="row-text">
+            <span class="row-title">Sonnerie</span>
+            <span class="row-sub">Sonnerie par défaut</span>
+        </div>
+    </div>
+    <div class="setting-row">
+        <div class="row-text">
+            <span class="row-title">Vibreur</span>
+            <span class="row-sub">Par défaut</span>
+        </div>
+    </div>
+
+    <p class="notif-cat">Statut</p>
+    <div class="setting-row" (click)="muteStatus.set(!muteStatus())">
+        <div class="row-text"><span class="row-title">Mode silencieux</span></div>
+        <span class="toggle-switch" [class.on]="muteStatus()"><span class="knob"></span></span>
+    </div>
+</div>

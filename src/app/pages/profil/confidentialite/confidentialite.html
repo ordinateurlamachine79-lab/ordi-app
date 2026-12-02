@@ -1,0 +1,435 @@
+<div class="privacy-shell">
+    <!-- Header -->
+    <header class="privacy-header">
+        <button type="button" class="icon-btn" (click)="goBack()" aria-label="Retour">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M19 12H5M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+        </button>
+
+        <h1 class="header-title">
+            @switch (view()) {
+            @case ('main') { Confidentialité }
+            @case ('presence') { Présence en ligne }
+            @case ('photo') { Photo de profil }
+            @case ('infos') { Infos }
+            @case ('links') { Liens }
+            @case ('status') { Confidentialité du statut }
+            @case ('disappearing') { Délai avant disparition }
+            @case ('groups') { Groupes }
+            @case ('calls') { Appels }
+            @case ('contacts') { Contacts }
+            @case ('blocked') { Comptes bloqués }
+            @case ('pick-block') { Sélectionner un contact }
+            @case ('advanced') { Paramètres avancés }
+            }
+        </h1>
+
+        @if (view() === 'blocked') {
+        <button type="button" class="icon-btn" (click)="openPickBlock()" aria-label="Bloquer un contact">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="8.5" cy="7" r="4" />
+                <path d="M20 8v6M23 11h-6" stroke-linecap="round" />
+            </svg>
+        </button>
+        }
+    </header>
+
+    <!-- MENU PRINCIPAL CONFIDENTIALITÉ -->
+    @if (view() === 'main') {
+    <main class="privacy-body">
+        <p class="group-label">Qui peut voir mes informations personnelles</p>
+
+        <button type="button" class="setting-row" (click)="view.set('presence')">
+            <div>
+                <strong>Présence en ligne</strong>
+                <span>{{ audienceLabels[privacy().lastSeen] }}</span>
+            </div>
+        </button>
+
+        <button type="button" class="setting-row" (click)="view.set('photo')">
+            <div>
+                <strong>Photo de profil</strong>
+                <span>{{ audienceLabels[privacy().profilePhoto] }}</span>
+            </div>
+        </button>
+
+        <button type="button" class="setting-row" (click)="view.set('infos')">
+            <div>
+                <strong>Infos</strong>
+                <span>{{ audienceLabels[privacy().about] }}</span>
+            </div>
+        </button>
+
+        <button type="button" class="setting-row" (click)="view.set('links')">
+            <div>
+                <strong>Liens</strong>
+                <span>{{ audienceLabels[privacy().links] }}</span>
+            </div>
+        </button>
+
+        <button type="button" class="setting-row" (click)="view.set('status')">
+            <div>
+                <strong>Statut</strong>
+                <span>{{ privacy().status === 'contacts' ? 'Mes contacts' : 'Personnalisé' }}</span>
+            </div>
+        </button>
+
+        <div class="divider"></div>
+        <p class="group-label">Messages éphémères</p>
+
+        <button type="button" class="setting-row" (click)="openDisappearing()">
+            <div>
+                <strong>Délai avant disparition</strong>
+                <span>{{ timerLabels[privacy().disappearingTimer] }}</span>
+            </div>
+        </button>
+
+        <div class="divider"></div>
+
+        <button type="button" class="setting-row" (click)="view.set('groups')">
+            <div>
+                <strong>Groupes</strong>
+                <span>{{ audienceLabels[privacy().groups] }}</span>
+            </div>
+        </button>
+
+        <button type="button" class="setting-row" (click)="view.set('calls')">
+            <div>
+                <strong>Appels</strong>
+                <span>{{ privacy().silenceUnknownCalls ? 'Numéros inconnus en silencieux' : 'Par défaut' }}</span>
+            </div>
+        </button>
+
+        <button type="button" class="setting-row" (click)="view.set('contacts')">
+            <div>
+                <strong>Contacts</strong>
+                <span>Comptes bloqués ({{ privacy().blockedUsers.length }})</span>
+            </div>
+        </button>
+
+        <button type="button" class="setting-row" (click)="view.set('advanced')">
+            <div>
+                <strong>Paramètres avancés</strong>
+                <span>Protection IP, comptes inconnus, aperçus</span>
+            </div>
+        </button>
+    </main>
+    }
+
+    <!-- PRÉSENCE EN LIGNE -->
+    @if (view() === 'presence') {
+    <main class="privacy-body padded">
+        <p class="group-label">Qui peut voir ma dernière présence en ligne</p>
+        @for (opt of ['everyone', 'contacts', 'except', 'nobody']; track opt) {
+        <button type="button" class="radio-row" (click)="updateField('lastSeen', $any(opt))">
+            <span class="radio-circle" [class.checked]="privacy().lastSeen === opt"></span>
+            <span>{{ audienceLabels[opt] }}</span>
+        </button>
+        }
+
+        <div class="divider"></div>
+        <p class="group-label">Qui peut voir quand je suis en ligne</p>
+        <button type="button" class="radio-row" (click)="updateField('onlineStatus', 'everyone')">
+            <span class="radio-circle" [class.checked]="privacy().onlineStatus === 'everyone'"></span>
+            <span>Tout le monde</span>
+        </button>
+        <button type="button" class="radio-row" (click)="updateField('onlineStatus', 'same')">
+            <span class="radio-circle" [class.checked]="privacy().onlineStatus === 'same'"></span>
+            <span>Identique à la dernière présence en ligne</span>
+        </button>
+
+        <p class="helper-note">
+            Si vous ne partagez pas votre dernière présence en ligne ou votre statut En ligne, vous ne
+            pourrez pas voir ceux des autres.
+        </p>
+    </main>
+    }
+
+    <!-- PHOTO / INFOS / LIENS / GROUPES -->
+    @if (view() === 'photo' || view() === 'infos' || view() === 'links' || view() === 'groups') {
+    <main class="privacy-body padded">
+        <p class="group-label">
+            @switch (view()) {
+            @case ('photo') { Qui peut voir ma photo de profil }
+            @case ('infos') { Qui peut voir mes infos }
+            @case ('links') { Qui peut voir les liens figurant sur mon profil }
+            @case ('groups') { Qui peut m'ajouter à des groupes }
+            }
+        </p>
+
+        @for (
+        opt of view() === 'groups'
+        ? ['everyone', 'contacts', 'except']
+        : ['everyone', 'contacts', 'except', 'nobody'];
+        track opt
+        ) {
+        <button type="button" class="radio-row" (click)="
+            updateField(
+              view() === 'photo'
+                ? 'profilePhoto'
+                : view() === 'infos'
+                  ? 'about'
+                  : view() === 'links'
+                    ? 'links'
+                    : 'groups',
+              $any(opt)
+            )
+          ">
+            <span class="radio-circle" [class.checked]="
+              (view() === 'photo' && privacy().profilePhoto === opt) ||
+              (view() === 'infos' && privacy().about === opt) ||
+              (view() === 'links' && privacy().links === opt) ||
+              (view() === 'groups' && privacy().groups === opt)
+            "></span>
+            <span>{{ audienceLabels[opt] }}</span>
+        </button>
+        }
+
+        @if (view() === 'groups') {
+        <p class="helper-note">
+            Les admins qui ne peuvent pas vous ajouter à un groupe pourront vous inviter en privé.
+        </p>
+        }
+    </main>
+    }
+
+    <!-- STATUT -->
+    @if (view() === 'status') {
+    <main class="privacy-body padded">
+        <p class="group-label">Qui peut voir mon statut ?</p>
+        <button type="button" class="radio-row" (click)="updateField('status', 'contacts')">
+            <span class="radio-circle" [class.checked]="privacy().status === 'contacts'"></span>
+            <span>Mes contacts</span>
+        </button>
+        <button type="button" class="radio-row" (click)="updateField('status', 'except')">
+            <span class="radio-circle" [class.checked]="privacy().status === 'except'"></span>
+            <span>Mes contacts sauf...</span>
+        </button>
+        <button type="button" class="radio-row" (click)="updateField('status', 'only')">
+            <span class="radio-circle" [class.checked]="privacy().status === 'only'"></span>
+            <span>Ne partager qu'avec...</span>
+        </button>
+        <button type="button" class="radio-row" (click)="updateField('status', 'close')">
+            <span class="radio-circle" [class.checked]="privacy().status === 'close'"></span>
+            <span>Proches</span>
+        </button>
+
+        <div class="divider"></div>
+        <div class="toggle-row">
+            <div>
+                <strong>Autoriser le partage</strong>
+                <span>Autorisez les personnes qui peuvent voir votre statut à le repartager.</span>
+            </div>
+            <button type="button" class="switch-btn" [class.on]="privacy().statusAllowShare"
+                (click)="updateField('statusAllowShare', !privacy().statusAllowShare)"></button>
+        </div>
+    </main>
+    }
+
+    <!-- DÉLAI AVANT DISPARITION -->
+    @if (view() === 'disappearing') {
+    <main class="privacy-body padded">
+        <p class="group-label">
+            Définir un délai avant disparition des messages éphémères pour les nouvelles discussions
+        </p>
+        @for (t of ['24h', '7d', '90d', 'off']; track t) {
+        <button type="button" class="radio-row" (click)="updateField('disappearingTimer', $any(t))">
+            <span class="radio-circle" [class.checked]="privacy().disappearingTimer === t"></span>
+            <span>{{ timerLabels[t] }}</span>
+        </button>
+        }
+        <p class="helper-note">
+            Lorsque ce paramètre est activé, la durée sélectionnée est appliquée aux messages éphémères
+            dans toutes les nouvelles discussions individuelles.
+        </p>
+    </main>
+    }
+
+    <!-- APPELS -->
+    @if (view() === 'calls') {
+    <main class="privacy-body padded">
+        <div class="toggle-row">
+            <div>
+                <strong>Mode silencieux (numéros inconnus)</strong>
+                <span>
+                    Le mode silencieux sera appliqué aux appels provenant d'un numéro OrdiApp inconnu. Ils
+                    continueront d'apparaître dans la liste d'appels.
+                </span>
+            </div>
+            <button type="button" class="switch-btn" [class.on]="privacy().silenceUnknownCalls"
+                (click)="updateField('silenceUnknownCalls', !privacy().silenceUnknownCalls)"></button>
+        </div>
+    </main>
+    }
+
+    <!-- CONTACTS -->
+    @if (view() === 'contacts') {
+    <main class="privacy-body">
+        <button type="button" class="setting-row" (click)="view.set('blocked')">
+            <div>
+                <strong>Comptes bloqués</strong>
+                <span>{{ privacy().blockedUsers.length || 'Aucun' }}</span>
+            </div>
+        </button>
+
+        <div class="toggle-row padded-inline">
+            <div>
+                <strong>Contacts OrdiApp</strong>
+                <span>
+                    Les contacts sont enregistrés sur votre compte OrdiApp pour les gérer sur tous vos
+                    appareils.
+                </span>
+            </div>
+            <button type="button" class="switch-btn" [class.on]="privacy().syncContacts"
+                (click)="updateField('syncContacts', !privacy().syncContacts)"></button>
+        </div>
+    </main>
+    }
+
+    <!-- COMPTES BLOQUÉS -->
+    @if (view() === 'blocked') {
+    <main class="privacy-body padded">
+        @if (!privacy().blockedUsers.length) {
+        <div class="empty-blocked">
+            <div class="blocked-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M5 20a7 7 0 0 1 14 0" />
+                    <circle cx="18" cy="18" r="4" />
+                    <path d="M15.5 15.5l5 5" />
+                </svg>
+            </div>
+            <strong>Aucun compte bloqué</strong>
+            <p>Appuyez sur l'icône en haut à droite pour sélectionner un contact à bloquer.</p>
+        </div>
+        } @else {
+        <p class="group-label">Comptes</p>
+        @for (u of privacy().blockedUsers; track u.uid) {
+        <button type="button" class="contact-row" (click)="unblockTarget.set(u)">
+            <div class="mini-avatar">
+                @if (u.photoUrl) {
+                <img [src]="u.photoUrl" alt="" />
+                } @else {
+                <span>{{ u.username.charAt(0).toUpperCase() }}</span>
+                }
+            </div>
+            <div class="contact-meta">
+                <strong>{{ u.username }}</strong>
+                <span>Numéro OrdiApp : {{ u.ordiNumber }}</span>
+            </div>
+        </button>
+        }
+        }
+        <p class="helper-note">
+            Les personnes que vous bloquez ne pourront plus vous appeler ni vous envoyer de messages.
+        </p>
+    </main>
+    }
+
+    <!-- SÉLECTIONNER UN CONTACT À BLOQUER -->
+    @if (view() === 'pick-block') {
+    <main class="privacy-body padded">
+        <input type="search" class="search-input" [(ngModel)]="contactSearch"
+            placeholder="Nom, numéro à 3 chiffres..." />
+        @for (u of filteredUsers(); track u.uid) {
+        <button type="button" class="contact-row" (click)="blockUser(u)">
+            <div class="mini-avatar">
+                @if (u.photoUrl) {
+                <img [src]="u.photoUrl" alt="" />
+                } @else {
+                <span>{{ u.username.charAt(0).toUpperCase() }}</span>
+                }
+            </div>
+            <div class="contact-meta">
+                <strong>{{ u.username }}</strong>
+                <span>Numéro OrdiApp : {{ u.ordiNumber }}</span>
+            </div>
+        </button>
+        }
+    </main>
+    }
+
+    <!-- PARAMÈTRES AVANCÉS -->
+    @if (view() === 'advanced') {
+    <main class="privacy-body padded">
+        <div class="toggle-row">
+            <div>
+                <strong>Bloquer les messages de comptes inconnus</strong>
+                <span>Bloque les messages provenant de comptes inconnus en cas de volume élevé.</span>
+            </div>
+            <button type="button" class="switch-btn" [class.on]="privacy().blockUnknownMessages"
+                (click)="updateField('blockUnknownMessages', !privacy().blockUnknownMessages)"></button>
+        </div>
+
+        <div class="toggle-row">
+            <div>
+                <strong>Protéger l'adresse IP lors des appels</strong>
+                <span>Relaie vos appels de manière sécurisée pour masquer votre localisation.</span>
+            </div>
+            <button type="button" class="switch-btn" [class.on]="privacy().protectCallIp"
+                (click)="updateField('protectCallIp', !privacy().protectCallIp)"></button>
+        </div>
+
+        <div class="toggle-row">
+            <div>
+                <strong>Désactiver les aperçus des liens</strong>
+                <span>Empêche les sites tiers de déduire votre adresse IP via les aperçus.</span>
+            </div>
+            <button type="button" class="switch-btn" [class.on]="privacy().disableLinkPreviews"
+                (click)="updateField('disableLinkPreviews', !privacy().disableLinkPreviews)"></button>
+        </div>
+
+        <div class="toggle-row">
+            <div>
+                <strong>Paramètres de compte stricts</strong>
+                <span>Verrouille certains paramètres pour une protection maximale.</span>
+            </div>
+            <button type="button" class="switch-btn" [class.on]="privacy().strictAccount"
+                (click)="updateField('strictAccount', !privacy().strictAccount)"></button>
+        </div>
+    </main>
+    }
+
+    <!-- BOTTOM SHEET : INTRO MESSAGES ÉPHÉMÈRES -->
+    @if (showDisappearingSheet()) {
+    <div class="backdrop" (click)="showDisappearingSheet.set(false)">
+        <div class="sheet" (click)="$event.stopPropagation()">
+            <div class="grip"></div>
+            <h3>Commencez à utiliser les messages éphémères</h3>
+            <p class="helper-note centered">
+                Les nouveaux messages disparaîtront après la durée sélectionnée, renforçant votre
+                confidentialité et libérant de l'espace.
+            </p>
+            <button type="button" class="primary-pill" (click)="showDisappearingSheet.set(false)">
+                OK
+            </button>
+        </div>
+    </div>
+    }
+
+    <!-- MODAL DÉBLOQUER -->
+    @if (unblockTarget()) {
+    <div class="backdrop centered-modal" (click)="unblockTarget.set(null)">
+        <button type="button" class="unblock-card" (click)="confirmUnblock()">
+            Débloquer {{ unblockTarget()?.username }} ({{ unblockTarget()?.ordiNumber }})
+        </button>
+    </div>
+    }
+
+    <!-- OVERLAY VEUILLEZ PATIENTER -->
+    @if (loadingOverlay()) {
+    <div class="backdrop centered-modal">
+        <div class="loading-card">
+            <span class="spinner"></span>
+            <span>Veuillez patienter</span>
+        </div>
+    </div>
+    }
+
+    <!-- TOAST -->
+    @if (toastMessage()) {
+    <div class="toast-pill">{{ toastMessage() }}</div>
+    }
+</div>

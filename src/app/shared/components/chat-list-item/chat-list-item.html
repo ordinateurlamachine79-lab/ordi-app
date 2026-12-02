@@ -1,0 +1,60 @@
+<div class="list-item" (click)="selectItem.emit(item().id)">
+    <div class="avatar">
+        @if (item().photoUrl) {
+        <img [src]="item().photoUrl" [alt]="item().name" />
+        } @else {
+        {{ item().avatar }}
+        }
+    </div>
+
+    <div class="item-body">
+        <div class="item-top">
+            <span class="name">{{ item().name }}</span>
+            <span class="time" [class.unread]="item().unreadCount > 0">{{ item().time }}</span>
+        </div>
+
+        <div class="item-bottom">
+            <span class="preview">
+                @if (activityLabel()) {
+                <span class="activity-text">
+                    @if (item().activity === 'recording') {
+                    <svg class="mic-icon" viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                        <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z" />
+                        <path
+                            d="M19 11a1 1 0 0 0-2 0 5 5 0 0 1-10 0 1 1 0 0 0-2 0 7 7 0 0 0 6 6.92V21H8a1 1 0 0 0 0 2h8a1 1 0 0 0 0-2h-3v-3.08A7 7 0 0 0 19 11z" />
+                    </svg>
+                    }
+                    {{ activityLabel() }}
+                </span>
+                } @else {
+                @if (item().lastMessageIsMine) {
+                @if (item().lastMessageStatus === 'sending') {
+                <svg class="status-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="#667781"
+                    stroke-width="1.6">
+                    <circle cx="8" cy="8" r="6.2" />
+                    <polyline points="8 4.5 8 8 10.5 9.5" />
+                </svg>
+                } @else if (item().lastMessageStatus === 'sent' || !item().lastMessageStatus) {
+                <svg class="status-icon" viewBox="0 0 16 15" width="14" height="13" fill="none" stroke="#667781"
+                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="2.5 8.5 6 12 13.5 4" />
+                </svg>
+                } @else {
+                <svg class="status-icon" viewBox="0 0 20 15" width="16" height="13" fill="none"
+                    [attr.stroke]="item().lastMessageStatus === 'read' ? '#53bdeb' : '#667781'" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="1.5 8.5 5 12 12.5 4" />
+                    <polyline points="6.5 8.5 10 12 17.5 4" />
+                </svg>
+                }
+                }
+                <span class="preview-text">{{ item().lastMessage }}</span>
+                }
+            </span>
+
+            @if (item().unreadCount > 0) {
+            <span class="unread-badge">{{ item().unreadCount }}</span>
+            }
+        </div>
+    </div>
+</div>

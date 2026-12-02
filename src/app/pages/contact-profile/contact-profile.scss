@@ -1,0 +1,90 @@
+.profile-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    background-color: #f0f2f5;
+    position: relative;
+    overflow: hidden;
+}
+
+.scroll-content {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-bottom: 24px;
+}
+
+.sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 30;
+}
+
+.bottom-sheet {
+    position: fixed;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    background-color: #ffffff;
+    border-radius: 20px 20px 0 0;
+    padding: 16px 20px 24px;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    &.center {
+        align-items: center;
+        text-align: center;
+
+        h3 {
+            margin: 4px 0;
+            font-size: 17px;
+            color: #111b21;
+        }
+
+        p {
+            margin: 0 0 8px;
+            font-size: 13.5px;
+            color: #667781;
+        }
+    }
+}
+
+.sheet-handle {
+    width: 36px;
+    height: 4px;
+    border-radius: 2px;
+    background: #d1d5db;
+    margin-bottom: 8px;
+}
+
+.lock-illustration {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background-color: #e8f5e9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.primary-pill-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 24px;
+    border: none;
+    background-color: #a63a3a;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}

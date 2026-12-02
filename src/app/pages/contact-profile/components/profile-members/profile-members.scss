@@ -1,0 +1,151 @@
+:host {
+    display: block;
+}
+
+.members-card {
+    background-color: #ffffff;
+    padding: 12px 0 8px;
+    display: flex;
+    flex-direction: column;
+}
+
+.members-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px 8px;
+    gap: 10px;
+}
+
+.members-count {
+    font-size: 14px;
+    font-weight: 500;
+    color: #667781;
+}
+
+.search-input {
+    flex: 1;
+    border: none;
+    border-bottom: 1px solid #a63a3a;
+    outline: none;
+    font-size: 14.5px;
+    color: #111b21;
+    padding: 4px 0;
+    background: transparent;
+}
+
+.search-btn {
+    width: 34px;
+    height: 34px;
+    border: none;
+    background: transparent;
+    color: #667781;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.member-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 16px;
+    border: none;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+
+    &:active {
+        background-color: #f5f6f6;
+    }
+}
+
+.add-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: #a63a3a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.member-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: #a63a3a;
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.member-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.member-name {
+    font-size: 16px;
+    font-weight: 400;
+    color: #111b21;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.add-tag-link {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #008069;
+}
+
+.member-sub {
+    font-size: 13px;
+    color: #667781;
+}
+
+.admin-badge {
+    background-color: #f8e8e8;
+    color: #5c1919;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.changes-link {
+    width: 100%;
+    text-align: left;
+    border: none;
+    background: transparent;
+    color: #a63a3a;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 14px 16px 10px 74px;
+    cursor: pointer;
+
+    &:active {
+        background-color: #f5f6f6;
+    }
+}
