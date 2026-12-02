@@ -1,0 +1,55 @@
+<div class="sub-shell">
+    <header class="sub-header">
+        <button type="button" class="icon-btn" (click)="goBack()" aria-label="Retour">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+            </svg>
+        </button>
+        <h1 class="sub-title">Notifications</h1>
+    </header>
+
+    <main class="sub-body">
+        <div class="toggle-row" (click)="messageSounds.set(!messageSounds())">
+            <div class="row-text"><span class="row-title">Son des messages</span><span class="row-sub">Jouer un son pour
+                    les messages entrants et sortants</span></div>
+            <span class="switch" [class.on]="messageSounds()"></span>
+        </div>
+        <div class="toggle-row" (click)="reminders.set(!reminders())">
+            <div class="row-text"><span class="row-title">Rappels</span><span class="row-sub">Rappels pour les messages
+                    non lus et appels manqués</span></div>
+            <span class="switch" [class.on]="reminders()"></span>
+        </div>
+
+        <div class="divider"></div>
+        <span class="section-label">Messages</span>
+        <div class="simple-row">
+            <div class="row-text"><span class="row-title">Son de notification</span><span class="row-sub">Sonnerie par
+                    défaut</span></div>
+        </div>
+        <div class="simple-row">
+            <div class="row-text"><span class="row-title">Vibreur</span><span class="row-sub">Par défaut</span></div>
+        </div>
+        <div class="toggle-row" (click)="highPriorityNotif.set(!highPriorityNotif())">
+            <div class="row-text"><span class="row-title">Notifications de priorité importante</span><span
+                    class="row-sub">Afficher les aperçus en haut de l'écran</span></div>
+            <span class="switch" [class.on]="highPriorityNotif()"></span>
+        </div>
+        <div class="toggle-row" (click)="reactionNotif.set(!reactionNotif())">
+            <div class="row-text"><span class="row-title">Notifications des réactions</span><span
+                    class="row-sub">Afficher les notifications pour les réactions</span></div>
+            <span class="switch" [class.on]="reactionNotif()"></span>
+        </div>
+
+        <div class="divider"></div>
+        <span class="section-label">Appels</span>
+        <div class="simple-row">
+            <div class="row-text"><span class="row-title">Sonnerie</span><span class="row-sub">Sonnerie par
+                    défaut</span></div>
+        </div>
+        <div class="simple-row">
+            <div class="row-text"><span class="row-title">Vibreur</span><span class="row-sub">Par défaut</span></div>
+        </div>
+    </main>
+</div>

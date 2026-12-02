@@ -1,0 +1,58 @@
+<div class="download-shell">
+    <header class="sub-header">
+        <button type="button" class="icon-btn" (click)="goBack()" aria-label="Retour">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+            </svg>
+        </button>
+        <h1 class="sub-title">Télécharger l'application</h1>
+    </header>
+
+    <main class="download-body">
+        <p class="intro-text">
+            Installez <strong>OrdiApp</strong> sur votre appareil pour recevoir vos messages et appels directement.
+        </p>
+
+        <!-- 1. ANDROID (ACTIF) -->
+        <div class="platform-card available">
+            <div class="platform-info">
+                <span class="platform-badge">Disponible</span>
+                <h3>Android</h3>
+                <p>Fichier d'installation directe (.apk) • Version 1.0</p>
+            </div>
+            <a class="download-btn" [href]="androidApkUrl" download="OrdiApp-Android.apk">
+                Télécharger l'APK
+            </a>
+        </div>
+
+        <!-- 2. APPLE (BIENTÔT) -->
+        <div class="platform-card soon">
+            <div class="platform-info">
+                <span class="platform-badge muted">Bientôt</span>
+                <h3>Apple (iOS / macOS)</h3>
+                <p>Version iPhone, iPad et Mac en préparation</p>
+            </div>
+            @if (appleUrl) {
+            <a class="download-btn" [href]="appleUrl">Télécharger</a>
+            } @else {
+            <button type="button" class="download-btn disabled" disabled>Bientôt disponible</button>
+            }
+        </div>
+
+        <!-- 3. WINDOWS (BIENTÔT) -->
+        <div class="platform-card soon">
+            <div class="platform-info">
+                <span class="platform-badge muted">Bientôt</span>
+                <h3>Windows</h3>
+                <p>Application bureau PC (.exe) en préparation</p>
+            </div>
+            @if (windowsUrl) {
+            <a class="download-btn" [href]="windowsUrl">Télécharger</a>
+            } @else {
+            <button type="button" class="download-btn disabled" disabled>Bientôt disponible</button>
+            }
+        </div>
+    </main>
+</div>

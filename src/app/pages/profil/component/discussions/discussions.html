@@ -1,0 +1,52 @@
+<div class="sub-shell">
+    <header class="sub-header">
+        <button type="button" class="icon-btn" (click)="goBack()" aria-label="Retour">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+            </svg>
+        </button>
+        <h1 class="sub-title">Discussions</h1>
+    </header>
+
+    <main class="sub-body">
+        <span class="section-label">Paramètres des discussions</span>
+        <div class="toggle-row" (click)="enterToSend.set(!enterToSend())">
+            <div class="row-text"><span class="row-title">Entrée pour envoyer</span><span class="row-sub">La touche
+                    Entrée enverra votre message.</span></div>
+            <span class="switch" [class.on]="enterToSend()"></span>
+        </div>
+        <div class="toggle-row" (click)="mediaVisibility.set(!mediaVisibility())">
+            <div class="row-text"><span class="row-title">Visibilité des médias</span><span class="row-sub">Afficher les
+                    médias téléchargés dans la galerie.</span></div>
+            <span class="switch" [class.on]="mediaVisibility()"></span>
+        </div>
+        <div class="simple-row">
+            <div class="row-text"><span class="row-title">Taille de la police</span><span class="row-sub">Moyenne</span>
+            </div>
+        </div>
+        <div class="toggle-row" (click)="stickerSuggestions.set(!stickerSuggestions())">
+            <div class="row-text"><span class="row-title">Suggestions de stickers</span><span class="row-sub">Voir les
+                    stickers suggérés pendant la saisie.</span></div>
+            <span class="switch" [class.on]="stickerSuggestions()"></span>
+        </div>
+
+        <div class="divider"></div>
+        <span class="section-label">Discussions archivées</span>
+        <div class="toggle-row" (click)="keepArchived.set(!keepArchived())">
+            <div class="row-text"><span class="row-title">Maintenir les discussions archivées</span><span
+                    class="row-sub">Restent archivées lorsqu'un nouveau message arrive.</span></div>
+            <span class="switch" [class.on]="keepArchived()"></span>
+        </div>
+
+        <div class="divider"></div>
+        <div class="simple-row">
+            <div class="row-text"><span class="row-title">Sauvegarde des discussions</span><span class="row-sub">Google
+                    Drive connecté</span></div>
+        </div>
+        <div class="simple-row">
+            <div class="row-text"><span class="row-title">Historique des discussions</span></div>
+        </div>
+    </main>
+</div>

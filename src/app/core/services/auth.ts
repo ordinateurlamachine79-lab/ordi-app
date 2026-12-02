@@ -1,6 +1,9 @@
 import { Injectable, inject, signal } from '@angular/core';
+import { Capacitor } from '@capacitor/core';
+import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
 import {
     GoogleAuthProvider,
+    signInWithCredential,
     signInWithPopup,
     signOut,
     onAuthStateChanged,
@@ -114,11 +117,24 @@ export class AuthService {
         }
     }
 
-    // Connexion via fenêtre Google
+    // Connexion Google : fenêtre native sur Android APK, popup classique sur le Web
     async signInWithGoogle(): Promise<{ user: User; isNewUser: boolean }> {
-        const provider = new GoogleAuthProvider();
-        const credential = await signInWithPopup(firebaseAuth, provider);
-        const user = credential.user;
+        let user: User;
+
+        if (Capacitor.isNativePlatform()) {
+            const result = await FirebaseAuthentication.signInWithGoogle();
+            const idToken = result.credential?.idToken;
+            if (!idToken) {
+                throw new Error('Jeton Google introuvable.');
+            }
+            const credential = GoogleAuthProvider.credential(idToken);
+            const userCredential = await signInWithCredential(firebaseAuth, credential);
+            user = userCredential.user;
+        } else {
+            const provider = new GoogleAuthProvider();
+            const credential = await signInWithPopup(firebaseAuth, provider);
+            user = credential.user;
+        }
 
         const snap = await getDoc(doc(firestoreDb, 'users', user.uid));
         if (snap.exists()) {
@@ -128,6 +144,7 @@ export class AuthService {
 
         return { user, isNewUser: true };
     }
+
 
     // Création de compte 100 % Firebase (rapide), puis création du dossier Drive en arrière-plan
     async completeProfile(username: string, photoFile: File | null): Promise<UserProfile> {
@@ -210,6 +227,9 @@ export class AuthService {
     }
 
     async logout(): Promise<void> {
+        if (Capacitor.isNativePlatform()) {
+            await FirebaseAuthentication.signOut().catch(() => { });
+        }
         await signOut(firebaseAuth);
         this.userProfile.set(null);
     }

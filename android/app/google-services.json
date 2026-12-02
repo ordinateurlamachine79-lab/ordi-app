@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "86644779151",
+    "project_id": "ordiapp-30f9f",
+    "storage_bucket": "ordiapp-30f9f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:86644779151:android:b9550cb00e9b4e2ee1a8fa",
+        "android_client_info": {
+          "package_name": "com.ordiapp.chat"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "86644779151-hfeino3pkupcliskd75r8dvplmnk9ij1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ordiapp.chat",
+            "certificate_hash": "18c02bc5a49139b825c3a9859801e2860fd5f08b"
+          }
+        },
+        {
+          "client_id": "86644779151-bkdkvv8cpfv1io95dk03jldnu8jjhlgt.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyARrRh2nGTWFEdUpJa8pyl2O37braqTsSw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "86644779151-bkdkvv8cpfv1io95dk03jldnu8jjhlgt.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

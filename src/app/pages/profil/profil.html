@@ -1,7 +1,5 @@
 <div class="profil-shell" [class.dark-mode]="isDarkMode()" [style.--accent]="selectedAccent()">
 
-    <!-- ================= PAGE PRINCIPALE PROFIL ================= -->
-    @if (activeSection() === 'main') {
     <div class="profil-banner">
         <div class="banner-actions">
             <button type="button" class="icon-btn" (click)="goBack()" aria-label="Retour">
@@ -44,7 +42,7 @@
     @if (searchOpen()) {
     <div class="profil-search-box">
         <input type="search" [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)"
-            placeholder="Rechercher dans Profil (ex: bloqués, IP, photo)..." autofocus />
+            placeholder="Rechercher dans Profil (ex: bloqués, télécharger, thème)..." autofocus />
         @for (item of filteredFeatures(); track item.title) {
         <button type="button" class="search-result-row" (click)="openFeature(item)">
             <strong>{{ item.title }}</strong>
@@ -70,10 +68,10 @@
             </span>
         </div>
 
-        <!-- Liste des 7 boutons avec leurs icônes SVG -->
+        <!-- Liste des 8 boutons reliés chacun à sa page Angular -->
         <div class="settings-list">
             <!-- 1. Compte -->
-            <button type="button" class="settings-row" (click)="openSection('compte')">
+            <button type="button" class="settings-row" routerLink="/profil/compte">
                 <span class="row-icon">
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"
                         stroke-linecap="round" stroke-linejoin="round">
@@ -104,7 +102,7 @@
             </button>
 
             <!-- 3. Discussions -->
-            <button type="button" class="settings-row" (click)="openSection('discussions')">
+            <button type="button" class="settings-row" routerLink="/profil/discussions">
                 <span class="row-icon">
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"
                         stroke-linecap="round" stroke-linejoin="round">
@@ -120,7 +118,7 @@
             </button>
 
             <!-- 4. Apparence -->
-            <button type="button" class="settings-row" (click)="openSection('apparence')">
+            <button type="button" class="settings-row" routerLink="/profil/apparence">
                 <span class="row-icon">
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"
                         stroke-linecap="round" stroke-linejoin="round">
@@ -139,7 +137,7 @@
             </button>
 
             <!-- 5. Notifications -->
-            <button type="button" class="settings-row" (click)="openSection('notifications')">
+            <button type="button" class="settings-row" routerLink="/profil/notifications">
                 <span class="row-icon">
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"
                         stroke-linecap="round" stroke-linejoin="round">
@@ -153,8 +151,24 @@
                 </div>
             </button>
 
-            <!-- 6. Langue de l'application -->
-            <button type="button" class="settings-row" (click)="openSection('langue')">
+            <!-- 6. Télécharger l'application (NOUVEAU après Notifications) -->
+            <button type="button" class="settings-row" routerLink="/profil/telecharger">
+                <span class="row-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                </span>
+                <div class="row-text">
+                    <span class="row-title">Télécharger l'application</span>
+                    <span class="row-sub">Android (APK), Apple, Windows</span>
+                </div>
+            </button>
+
+            <!-- 7. Langue de l'application -->
+            <button type="button" class="settings-row" routerLink="/profil/langue">
                 <span class="row-icon">
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"
                         stroke-linecap="round" stroke-linejoin="round">
@@ -170,8 +184,8 @@
                 </div>
             </button>
 
-            <!-- 7. Aide et commentaires -->
-            <button type="button" class="settings-row" (click)="openSection('aide')">
+            <!-- 8. Aide et commentaires -->
+            <button type="button" class="settings-row" routerLink="/profil/aide">
                 <span class="row-icon">
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"
                         stroke-linecap="round" stroke-linejoin="round">
@@ -187,320 +201,4 @@
             </button>
         </div>
     </div>
-    }
-
-    <!-- ================= SOUS-PAGES DES PARAMÈTRES ================= -->
-    @else {
-    <header class="sub-header">
-        <button type="button" class="icon-btn" (click)="goBack()" aria-label="Retour">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <line x1="19" y1="12" x2="5" y2="12" />
-                <polyline points="12 19 5 12 12 5" />
-            </svg>
-        </button>
-
-        <h1 class="sub-title">
-            @switch (activeSection()) {
-            @case ('compte') { Compte }
-            @case ('confidentialite') { Confidentialité }
-            @case ('discussions') { Discussions }
-            @case ('apparence') { Apparence }
-            @case ('app-theme') { Thème de l'application }
-            @case ('chat-theme') { Thème de la discussion }
-            @case ('notifications') { Notifications }
-            @case ('langue') { Langue de l'application }
-            @case ('aide') { Aide et commentaires }
-            }
-        </h1>
-    </header>
-
-    <div class="sub-content">
-        <!-- 1. COMPTE -->
-        @if (activeSection() === 'compte') {
-        <div class="simple-row">
-            <div class="row-text"><span class="row-title">Notifications de sécurité</span><span class="row-sub">Afficher
-                    les alertes de sécurité sur cet appareil</span></div>
-        </div>
-        <div class="simple-row">
-            <div class="row-text"><span class="row-title">Adresse e-mail</span><span class="row-sub">Sauvegarde Google
-                    Drive active</span></div>
-        </div>
-        <div class="simple-row">
-            <div class="row-text"><span class="row-title">Changer de numéro</span><span class="row-sub">Transférer les
-                    infos du compte et les groupes</span></div>
-        </div>
-        <div class="simple-row danger">
-            <div class="row-text"><span class="row-title">Supprimer mon compte</span></div>
-        </div>
-        }
-
-        <!-- 2. CONFIDENTIALITÉ -->
-        @if (activeSection() === 'confidentialite') {
-        <span class="section-label">Qui peut voir mes infos personnelles</span>
-        <div class="simple-row">
-            <div class="row-text"><span class="row-title">Présence en ligne</span><span class="row-sub">Mes
-                    contacts</span></div>
-        </div>
-        <div class="simple-row">
-            <div class="row-text"><span class="row-title">Photo de profil</span><span class="row-sub">Tout le
-                    monde</span></div>
-        </div>
-        <div class="simple-row">
-            <div class="row-text"><span class="row-title">Infos</span><span class="row-sub">Mes contacts</span></div>
-        </div>
-        <div class="simple-row">
-            <div class="row-text"><span class="row-title">Statut</span><span class="row-sub">Mes contacts</span></div>
-        </div>
-
-        <div class="toggle-row" (click)="readReceipts.set(!readReceipts())">
-            <div class="row-text">
-                <span class="row-title">Confirmations de lecture</span>
-                <span class="row-sub">Si cette option est désactivée, vous n'enverrez pas de confirmations de
-                    lecture.</span>
-            </div>
-            <span class="switch" [class.on]="readReceipts()"></span>
-        </div>
-
-        <div class="divider"></div>
-        <span class="section-label">Messages éphémères</span>
-        <div class="simple-row between">
-            <div class="row-text">
-                <span class="row-title">Délai avant disparition</span>
-                <span class="row-sub">Définissez la durée pour les nouvelles discussions.</span>
-            </div>
-            <span class="value-tag">Non</span>
-        </div>
-
-        <div class="divider"></div>
-        <div class="simple-row">
-            <div class="row-text"><span class="row-title">Groupes</span><span class="row-sub">Mes contacts</span></div>
-        </div>
-        <div class="simple-row">
-            <div class="row-text"><span class="row-title">Appels</span><span class="row-sub">Mode silencieux (numéros
-                    inconnus)</span></div>
-        </div>
-        <div class="simple-row">
-            <div class="row-text"><span class="row-title">Contacts bloqués</span><span class="row-sub">Aucun</span>
-            </div>
-        </div>
-
-        <div class="toggle-row" (click)="cameraEffects.set(!cameraEffects())">
-            <div class="row-text">
-                <span class="row-title">Autoriser les effets de caméra</span>
-                <span class="row-sub">Utilisez les effets durant les appels vidéo.</span>
-            </div>
-            <span class="switch" [class.on]="cameraEffects()"></span>
-        </div>
-        }
-
-        <!-- 3. DISCUSSIONS -->
-        @if (activeSection() === 'discussions') {
-        <span class="section-label">Paramètres des discussions</span>
-        <div class="toggle-row" (click)="enterToSend.set(!enterToSend())">
-            <div class="row-text">
-                <span class="row-title">Entrée pour envoyer</span>
-                <span class="row-sub">La touche Entrée enverra votre message.</span>
-            </div>
-            <span class="switch" [class.on]="enterToSend()"></span>
-        </div>
-
-        <div class="toggle-row" (click)="mediaVisibility.set(!mediaVisibility())">
-            <div class="row-text">
-                <span class="row-title">Visibilité des médias</span>
-                <span class="row-sub">Afficher les médias téléchargés dans la galerie.</span>
-            </div>
-            <span class="switch" [class.on]="mediaVisibility()"></span>
-        </div>
-
-        <div class="simple-row">
-            <div class="row-text"><span class="row-title">Taille de la police</span><span class="row-sub">Moyenne</span>
-            </div>
-        </div>
-
-        <div class="toggle-row" (click)="stickerSuggestions.set(!stickerSuggestions())">
-            <div class="row-text">
-                <span class="row-title">Suggestions de stickers</span>
-                <span class="row-sub">Voir les stickers suggérés pendant la saisie.</span>
-            </div>
-            <span class="switch" [class.on]="stickerSuggestions()"></span>
-        </div>
-
-        <div class="divider"></div>
-        <span class="section-label">Discussions archivées</span>
-        <div class="toggle-row" (click)="keepArchived.set(!keepArchived())">
-            <div class="row-text">
-                <span class="row-title">Maintenir les discussions archivées</span>
-                <span class="row-sub">Restent archivées lorsqu'un nouveau message arrive.</span>
-            </div>
-            <span class="switch" [class.on]="keepArchived()"></span>
-        </div>
-
-        <div class="divider"></div>
-        <div class="simple-row">
-            <div class="row-text"><span class="row-title">Sauvegarde des discussions</span><span class="row-sub">Google
-                    Drive connecté</span></div>
-        </div>
-        <div class="simple-row">
-            <div class="row-text"><span class="row-title">Historique des discussions</span></div>
-        </div>
-        }
-
-        <!-- 4. APPARENCE -->
-        @if (activeSection() === 'apparence') {
-        <button type="button" class="settings-row" (click)="openSection('chat-theme')">
-            <span class="row-icon">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                </svg>
-            </span>
-            <div class="row-text">
-                <span class="row-title">Thème de discussion par défaut</span>
-                <span class="row-sub">Fond d'écran et couleur des bulles</span>
-            </div>
-        </button>
-
-        <button type="button" class="settings-row" (click)="openSection('app-theme')">
-            <span class="row-icon">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <circle cx="12" cy="12" r="9" />
-                    <path d="M12 3v18" />
-                </svg>
-            </span>
-            <div class="row-text">
-                <span class="row-title">Thème de l'application</span>
-                <span class="row-sub">{{ isDarkMode() ? 'Sombre' : 'Clair' }}</span>
-            </div>
-            <span class="color-preview" [style.background]="selectedAccent()"></span>
-        </button>
-        }
-
-        <!-- 4a. THÈME DE L'APPLICATION -->
-        @if (activeSection() === 'app-theme') {
-        <div class="toggle-row" (click)="isDarkMode.set(!isDarkMode())">
-            <div class="row-text">
-                <span class="row-title">Mode sombre</span>
-                <span class="row-sub">{{ isDarkMode() ? 'Sombre' : 'Clair' }}</span>
-            </div>
-            <span class="switch" [class.on]="isDarkMode()"></span>
-        </div>
-
-        <div class="divider"></div>
-        <span class="section-label">Couleur</span>
-        <div class="color-grid">
-            @for (color of accentColors; track color) {
-            <button type="button" class="color-dot" [style.background]="color"
-                [class.selected]="selectedAccent() === color" (click)="selectedAccent.set(color)">
-                @if (selectedAccent() === color) {
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ffffff" stroke-width="3">
-                    <polyline points="20 6 9 17 4 12" />
-                </svg>
-                }
-            </button>
-            }
-        </div>
-        }
-
-        <!-- 4b. THÈME DE LA DISCUSSION -->
-        @if (activeSection() === 'chat-theme') {
-        <span class="section-label">À la une & Minimaliste</span>
-        <div class="themes-grid">
-            @for (t of chatThemes; track t.id) {
-            <button type="button" class="theme-card" [style.background]="t.bg"
-                [class.selected]="selectedChatTheme() === t.id" (click)="selectedChatTheme.set(t.id)">
-                <span class="mini-bubble left"></span>
-                <span class="mini-bubble right" [style.background]="t.bubble"></span>
-            </button>
-            }
-        </div>
-        }
-
-        <!-- 5. NOTIFICATIONS -->
-        @if (activeSection() === 'notifications') {
-        <div class="toggle-row" (click)="messageSounds.set(!messageSounds())">
-            <div class="row-text">
-                <span class="row-title">Son des messages</span>
-                <span class="row-sub">Jouer un son pour les messages entrants et sortants</span>
-            </div>
-            <span class="switch" [class.on]="messageSounds()"></span>
-        </div>
-
-        <div class="toggle-row" (click)="reminders.set(!reminders())">
-            <div class="row-text">
-                <span class="row-title">Rappels</span>
-                <span class="row-sub">Rappels pour les messages non lus et appels manqués</span>
-            </div>
-            <span class="switch" [class.on]="reminders()"></span>
-        </div>
-
-        <div class="divider"></div>
-        <span class="section-label">Messages</span>
-        <div class="simple-row">
-            <div class="row-text"><span class="row-title">Son de notification</span><span class="row-sub">Sonnerie par
-                    défaut</span></div>
-        </div>
-        <div class="simple-row">
-            <div class="row-text"><span class="row-title">Vibreur</span><span class="row-sub">Par défaut</span></div>
-        </div>
-
-        <div class="toggle-row" (click)="highPriorityNotif.set(!highPriorityNotif())">
-            <div class="row-text">
-                <span class="row-title">Notifications de priorité importante</span>
-                <span class="row-sub">Afficher les aperçus en haut de l'écran</span>
-            </div>
-            <span class="switch" [class.on]="highPriorityNotif()"></span>
-        </div>
-
-        <div class="toggle-row" (click)="reactionNotif.set(!reactionNotif())">
-            <div class="row-text">
-                <span class="row-title">Notifications des réactions</span>
-                <span class="row-sub">Afficher les notifications pour les réactions</span>
-            </div>
-            <span class="switch" [class.on]="reactionNotif()"></span>
-        </div>
-
-        <div class="divider"></div>
-        <span class="section-label">Appels</span>
-        <div class="simple-row">
-            <div class="row-text"><span class="row-title">Sonnerie</span><span class="row-sub">Sonnerie par
-                    défaut</span></div>
-        </div>
-        <div class="simple-row">
-            <div class="row-text"><span class="row-title">Vibreur</span><span class="row-sub">Par défaut</span></div>
-        </div>
-        }
-
-        <!-- 6. LANGUE DE L'APPLICATION -->
-        @if (activeSection() === 'langue') {
-        @for (lang of languages; track lang.code) {
-        <button type="button" class="radio-row" (click)="selectedLanguage.set(lang.code)">
-            <span class="radio-circle" [class.checked]="selectedLanguage() === lang.code"></span>
-            <div class="row-text">
-                <span class="row-title">{{ lang.native }}</span>
-                <span class="row-sub">{{ lang.sub }}</span>
-            </div>
-        </button>
-        }
-        }
-
-        <!-- 7. AIDE ET COMMENTAIRES -->
-        @if (activeSection() === 'aide') {
-        <div class="simple-row">
-            <div class="row-text"><span class="row-title">Centre d'aide</span><span class="row-sub">Questions fréquentes
-                    sur OrdiApp</span></div>
-        </div>
-        <div class="simple-row">
-            <div class="row-text"><span class="row-title">Nous contacter</span><span class="row-sub">Signaler un bug ou
-                    proposer une idée</span></div>
-        </div>
-        <div class="simple-row">
-            <div class="row-text"><span class="row-title">Conditions et Politique de confidentialité</span></div>
-        </div>
-        <div class="simple-row">
-            <div class="row-text"><span class="row-title">Infos sur l'application</span><span class="row-sub">OrdiApp
-                    v1.0</span></div>
-        </div>
-        }
-    </div>
-    }
 </div>

@@ -38,11 +38,18 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/contact-profile/contact-profile').then((m) => m.ContactProfile),
     },
     { path: 'call/:id', component: CallScreen },
+
+    // Profil et ses sous-pages
     { path: 'profil', component: Profil },
     {
         path: 'profil/edit',
         loadComponent: () =>
             import('./pages/profil/edit-profil/edit-profil').then((m) => m.EditProfilComponent),
+    },
+    {
+        path: 'profil/compte',
+        loadComponent: () =>
+            import('./pages/profil/component/compte/compte').then((m) => m.Compte),
     },
     {
         path: 'profil/confidentialite',
@@ -51,6 +58,43 @@ export const routes: Routes = [
                 (m) => m.ConfidentialiteComponent
             ),
     },
+    {
+        path: 'profil/discussions',
+        loadComponent: () =>
+            import('./pages/profil/component/discussions/discussions').then((m) => m.Discussions),
+    },
+    {
+        path: 'profil/apparence',
+        loadComponent: () =>
+            import('./pages/profil/component/apparence/apparence').then((m) => m.Apparence),
+    },
+    {
+        path: 'profil/notifications',
+        loadComponent: () =>
+            import('./pages/profil/component/notifications/notifications').then(
+                (m) => m.Notifications
+            ),
+    },
+    {
+        path: 'profil/telecharger',
+        loadComponent: () =>
+            import('./pages/profil/component/telecharger-app/telecharger-app').then(
+                (m) => m.TelechargerApp
+            ),
+    },
+    {
+        path: 'profil/langue',
+        loadComponent: () =>
+            import('./pages/profil/component/langue/langue').then((m) => m.Langue),
+    },
+    {
+        path: 'profil/aide',
+        loadComponent: () =>
+            import('./pages/profil/component/aide-commentaires/aide-commentaires').then(
+                (m) => m.AideCommentaires
+            ),
+    },
+
     {
         path: 'select-contact',
         loadComponent: () =>

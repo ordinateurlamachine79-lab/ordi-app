@@ -1,0 +1,71 @@
+<div class="sub-shell" [class.dark-mode]="isDarkMode()" [style.--accent]="selectedAccent()">
+    <header class="sub-header">
+        <button type="button" class="icon-btn" (click)="goBack()" aria-label="Retour">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+            </svg>
+        </button>
+        <h1 class="sub-title">
+            @switch (view()) {
+            @case ('main') { Apparence }
+            @case ('app-theme') { Thème de l'application }
+            @case ('chat-theme') { Thème de la discussion }
+            }
+        </h1>
+    </header>
+
+    <main class="sub-body">
+        @if (view() === 'main') {
+        <button type="button" class="settings-row" (click)="view.set('chat-theme')">
+            <div class="row-text">
+                <span class="row-title">Thème de discussion par défaut</span>
+                <span class="row-sub">Fond d'écran et couleur des bulles</span>
+            </div>
+        </button>
+        <button type="button" class="settings-row" (click)="view.set('app-theme')">
+            <div class="row-text">
+                <span class="row-title">Thème de l'application</span>
+                <span class="row-sub">{{ isDarkMode() ? 'Sombre' : 'Clair' }}</span>
+            </div>
+            <span class="color-preview" [style.background]="selectedAccent()"></span>
+        </button>
+        }
+
+        @if (view() === 'app-theme') {
+        <div class="toggle-row" (click)="isDarkMode.set(!isDarkMode())">
+            <div class="row-text"><span class="row-title">Mode sombre</span><span class="row-sub">{{ isDarkMode() ?
+                    'Sombre' : 'Clair' }}</span></div>
+            <span class="switch" [class.on]="isDarkMode()"></span>
+        </div>
+        <div class="divider"></div>
+        <span class="section-label">Couleur</span>
+        <div class="color-grid">
+            @for (color of accentColors; track color) {
+            <button type="button" class="color-dot" [style.background]="color"
+                [class.selected]="selectedAccent() === color" (click)="selectedAccent.set(color)">
+                @if (selectedAccent() === color) {
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ffffff" stroke-width="3">
+                    <polyline points="20 6 9 17 4 12" />
+                </svg>
+                }
+            </button>
+            }
+        </div>
+        }
+
+        @if (view() === 'chat-theme') {
+        <span class="section-label">À la une & Minimaliste</span>
+        <div class="themes-grid">
+            @for (t of chatThemes; track t.id) {
+            <button type="button" class="theme-card" [style.background]="t.bg"
+                [class.selected]="selectedChatTheme() === t.id" (click)="selectedChatTheme.set(t.id)">
+                <span class="mini-bubble left"></span>
+                <span class="mini-bubble right" [style.background]="t.bubble"></span>
+            </button>
+            }
+        </div>
+        }
+    </main>
+</div>
