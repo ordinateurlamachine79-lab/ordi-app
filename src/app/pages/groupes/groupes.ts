@@ -4,6 +4,7 @@ import { collection, onSnapshot, query, where, Unsubscribe } from 'firebase/fire
 import { firestoreDb } from '../../core/firebase.config';
 import { AuthService } from '../../core/services/auth';
 import { SearchService } from '../../core/services/search';
+import { LanguageService } from '../../core/services/language';
 
 interface GroupItem {
   id: string;
@@ -32,6 +33,7 @@ export class Groupes implements OnDestroy {
   private unsub: Unsubscribe | null = null;
 
   groups = signal<GroupItem[]>([]);
+  lang = inject(LanguageService);
 
   constructor() {
     effect(() => {

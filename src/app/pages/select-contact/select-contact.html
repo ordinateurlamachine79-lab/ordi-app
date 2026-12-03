@@ -1,6 +1,6 @@
 <div class="picker-shell">
     <header class="picker-header">
-        <button type="button" class="icon-btn" (click)="goBack()" aria-label="Retour">
+        <button type="button" class="icon-btn" (click)="goBack()" [attr.aria-label]="lang.t('common.back')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <path d="M19 12H5M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
@@ -9,28 +9,28 @@
         <div class="header-titles">
             <h1>
                 @switch (mode()) {
-                @case ('chat') { Nouvelle discussion }
-                @case ('group') { Nouveau groupe }
-                @case ('call') { Nouvel appel }
+                @case ('chat') { {{ lang.t('select.newChat') }} }
+                @case ('group') { {{ lang.t('select.newGroup') }} }
+                @case ('call') { {{ lang.t('select.newCall') }} }
                 }
             </h1>
-            <span>Recherchez par numéro à 3 chiffres</span>
+            <span>{{ lang.t('select.subtitle') }}</span>
         </div>
     </header>
 
     @if (mode() === 'group') {
     <div class="group-name-bar">
         <input type="text" [ngModel]="groupName()" (ngModelChange)="groupName.set($event)"
-            placeholder="Nom du groupe (ex: Équipe Douala)..." />
+            [placeholder]="lang.t('select.groupNamePlaceholder')" />
     </div>
     }
 
     <!-- Recherche par numéro à 3 chiffres -->
     <div class="number-search-box">
         <input type="tel" maxlength="3" [ngModel]="numberInput()" (ngModelChange)="numberInput.set($event)"
-            (keyup.enter)="findByNumber()" placeholder="Numéro OrdiApp (ex: 104)" />
+            (keyup.enter)="findByNumber()" [placeholder]="lang.t('select.numberPlaceholder')" />
         <button type="button" class="find-btn" [disabled]="isSearching()" (click)="findByNumber()">
-            {{ isSearching() ? '...' : 'Trouver' }}
+            {{ isSearching() ? '...' : lang.t('select.find') }}
         </button>
     </div>
 
@@ -42,7 +42,7 @@
         <!-- Résultat de la recherche (mode chat) -->
         @if (foundUser(); as u) {
         @if (mode() === 'chat') {
-        <p class="section-label">Utilisateur trouvé</p>
+        <p class="section-label">{{ lang.t('select.userFound') }}</p>
         <button type="button" class="contact-row found" (click)="onContactClick(u)">
             <div class="avatar">
                 @if (u.photoUrl) {
@@ -53,7 +53,7 @@
             </div>
             <div class="contact-info">
                 <strong>{{ u.username }}</strong>
-                <span>Numéro OrdiApp : {{ u.ordiNumber }} · Appuyez pour discuter</span>
+                <span>{{ lang.t('select.tapToChat', { num: u.ordiNumber }) }}</span>
             </div>
         </button>
         }
@@ -61,7 +61,7 @@
 
         <!-- Contacts avec qui tu as déjà échangé -->
         @if (recentContacts().length > 0) {
-        <p class="section-label">Contacts récents</p>
+        <p class="section-label">{{ lang.t('select.recentContacts') }}</p>
 
         @for (c of recentContacts(); track c.uid) {
         <button type="button" class="contact-row" (click)="onContactClick(c)">
@@ -75,7 +75,7 @@
 
             <div class="contact-info">
                 <strong>{{ c.username }}</strong>
-                <span>Numéro OrdiApp : {{ c.ordiNumber }}</span>
+                <span>{{ lang.t('profil.ordiNumber') }} : {{ c.ordiNumber }}</span>
             </div>
 
             @if (mode() !== 'chat') {
@@ -85,7 +85,7 @@
         }
         } @else if (!foundUser()) {
         <p class="empty-msg">
-            Entrez le numéro à 3 chiffres d'un utilisateur pour démarrer un échange.
+            {{ lang.t('select.emptyHint') }}
         </p>
         }
     </main>
@@ -94,7 +94,7 @@
     <footer class="action-bar">
         <button type="button" class="primary-btn" [disabled]="!groupName().trim() || isCreating()"
             (click)="createGroup()">
-            Créer le groupe ({{ selectedCount() }})
+            {{ lang.t('select.createGroup', { count: selectedCount() }) }}
         </button>
     </footer>
     }
@@ -102,10 +102,10 @@
     @if (mode() === 'call' && selectedCount() > 0) {
     <footer class="action-bar dual">
         <button type="button" class="primary-btn" (click)="startCall('audio')">
-            Appel vocal ({{ selectedCount() }})
+            {{ lang.t('select.voiceCallCount', { count: selectedCount() }) }}
         </button>
         <button type="button" class="primary-btn video" (click)="startCall('video')">
-            Appel vidéo
+            {{ lang.t('select.videoCall') }}
         </button>
     </footer>
     }

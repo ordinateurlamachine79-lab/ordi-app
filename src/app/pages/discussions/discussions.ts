@@ -13,8 +13,8 @@ import { ChatActivity, Firestore } from '../../core/services/firestore';
 import { firestoreDb } from '../../core/firebase.config';
 import { AuthService } from '../../core/services/auth';
 import { SearchService } from '../../core/services/search';
-import { NotificationService } from '../../core/services/notification';
 import { ChatListItem } from '../../shared/components/chat-list-item/chat-list-item';
+import { LanguageService } from '../../core/services/language';
 
 interface DiscussionItem {
   id: string;
@@ -51,15 +51,13 @@ export class Discussions implements OnDestroy {
   private authService = inject(AuthService);
   private searchService = inject(SearchService);
   private firestore = inject(Firestore);
-  private notif = inject(NotificationService);
 
-  private lastKnownTimestamps = new Map<string, string>();
-  private isFirstLoad = true;
   private unsub: Unsubscribe | null = null;
   private userCache = new Map<string, CachedUser>();
 
   discussions = signal<DiscussionItem[]>([]);
   isLoading = signal(true);
+  lang = inject(LanguageService);
 
   constructor() {
     effect(() => {
@@ -70,9 +68,6 @@ export class Discussions implements OnDestroy {
         this.isLoading.set(false);
         return;
       }
-
-      // Demande la permission de notification dès que l'utilisateur est connecté
-      this.notif.requestPermission();
 
       const q = query(
         collection(firestoreDb, 'chats'),
@@ -102,23 +97,6 @@ export class Discussions implements OnDestroy {
           const otherUser = await this.getUserInfo(otherUid);
           const updatedAtMs = data['updatedAt']?.toMillis?.() ?? 0;
 
-          // Déclenche la notification si un nouveau message arrive d'un contact
-          const msgKey = `${updatedAtMs}_${data['lastMessage'] || ''}`;
-          const prevKey = this.lastKnownTimestamps.get(chatId);
-          if (
-            !this.isFirstLoad &&
-            prevKey !== msgKey &&
-            data['lastMessageSenderUid'] !== myUid
-          ) {
-            this.notif.notifyNewMessage({
-              chatId,
-              senderName: otherUser.username,
-              messageText: data['lastMessage'] || 'Nouveau message',
-              senderPhoto: otherUser.photoUrl,
-            });
-          }
-          this.lastKnownTimestamps.set(chatId, msgKey);
-
           const unreadCounts = data['unreadCounts'] || {};
           const typingMap = data['typing'] || {};
           const activityMap = data['activity'] || {};
@@ -147,7 +125,6 @@ export class Discussions implements OnDestroy {
         // Plus récent en haut
         items.sort((a, b) => b.updatedAtMs - a.updatedAtMs);
         this.discussions.set(items);
-        this.isFirstLoad = false;
         this.isLoading.set(false);
       });
     });

@@ -4,12 +4,12 @@
         <app-chat-list-item [item]="item" (selectItem)="openChat($event)" />
         } @empty {
         @if (!isLoading()) {
-        <p class="empty-state">Aucune discussion pour le moment.</p>
+        <p class="empty-state">{{ lang.t('lists.emptyChats') }}</p>
         }
         }
     </div>
 
-    <button type="button" class="fab" aria-label="Nouvelle discussion" routerLink="/select-contact"
+    <button type="button" class="fab" [attr.aria-label]="lang.t('lists.newChat')" routerLink="/select-contact"
         [queryParams]="{ mode: 'chat' }">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round">

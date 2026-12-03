@@ -1,0 +1,191 @@
+<div class="attach-sheet">
+    <div class="sheet-handle-row">
+        <span class="sheet-handle"></span>
+    </div>
+
+    @if (activePanel() === 'grid') {
+    <div class="attach-grid">
+        <button type="button" class="attach-tile" (click)="pickGallery.emit()">
+            <span class="tile-card blue">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="3" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <polyline points="21 15 16 10 5 21" />
+                </svg>
+            </span>
+            <span>Galerie</span>
+        </button>
+
+        <button type="button" class="attach-tile" (click)="pickCamera.emit()">
+            <span class="tile-card pink">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                    <circle cx="12" cy="13" r="4" />
+                </svg>
+            </span>
+            <span>Caméra</span>
+        </button>
+
+        <button type="button" class="attach-tile" (click)="activePanel.set('location')">
+            <span class="tile-card green">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                    <circle cx="12" cy="10" r="3" />
+                </svg>
+            </span>
+            <span>Localisation</span>
+        </button>
+
+        <button type="button" class="attach-tile" (click)="openContacts()">
+            <span class="tile-card cyan">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                </svg>
+            </span>
+            <span>Contact</span>
+        </button>
+
+        <button type="button" class="attach-tile" (click)="pickDocument.emit()">
+            <span class="tile-card purple">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                </svg>
+            </span>
+            <span>Document</span>
+        </button>
+
+        <button type="button" class="attach-tile" (click)="activePanel.set('poll')">
+            <span class="tile-card orange">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <line x1="4" y1="6" x2="16" y2="6" />
+                    <line x1="4" y1="12" x2="20" y2="12" />
+                    <line x1="4" y1="18" x2="12" y2="18" />
+                </svg>
+            </span>
+            <span>Sondage</span>
+        </button>
+
+        <button type="button" class="attach-tile" (click)="activePanel.set('event')">
+            <span class="tile-card rose">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                    <line x1="16" y1="2" x2="16" y2="6" />
+                    <line x1="8" y1="2" x2="8" y2="6" />
+                    <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+            </span>
+            <span>Événement</span>
+        </button>
+
+        <button type="button" class="attach-tile" (click)="activePanel.set('ai')">
+            <span class="tile-card indigo">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 3l1.9 4.6L19 9.5l-5.1 1.9L12 16l-1.9-4.6L5 9.5l5.1-1.9L12 3z" />
+                    <path d="M19 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z" />
+                </svg>
+            </span>
+            <span>Images d'IA</span>
+        </button>
+    </div>
+
+    <!-- Aperçu des médias récents -->
+    @if (recentMedia().length > 0) {
+    <div class="recent-media-strip">
+        @for (url of recentMedia(); track url) {
+        <button type="button" class="recent-thumb" (click)="resendRecentImage(url)">
+            <img [src]="url" alt="Média récent" />
+        </button>
+        }
+    </div>
+    }
+    } @else {
+    <!-- SOUS-FORMULAIRES INTERACTIFS -->
+    <div class="subpanel">
+        <div class="subpanel-head">
+            <button type="button" class="back-mini" (click)="backToGrid()">← Retour</button>
+            <strong>
+                @switch (activePanel()) {
+                @case ('location') { Partager une localisation }
+                @case ('contact') { Envoyer un contact }
+                @case ('poll') { Créer un sondage }
+                @case ('event') { Créer un événement }
+                @case ('ai') { Générer une image IA }
+                }
+            </strong>
+        </div>
+
+        @if (activePanel() === 'location') {
+        <input class="field" type="text" [(ngModel)]="locationLabel" placeholder="Nom du lieu (ex: Bonabéri, Douala)" />
+        <div class="btn-row">
+            <button type="button" class="primary-btn" (click)="sendCurrentLocation()" [disabled]="locating()">
+                {{ locating() ? 'Localisation...' : 'Position GPS actuelle' }}
+            </button>
+            <button type="button" class="secondary-btn" (click)="sendManualLocation()">Envoyer ce lieu</button>
+        </div>
+        }
+
+        @if (activePanel() === 'contact') {
+        @if (loadingContacts()) {
+        <p class="hint">Chargement des contacts...</p>
+        } @else {
+        <div class="contacts-mini-list">
+            @for (c of contacts(); track c.uid) {
+            <button type="button" class="contact-pick-row" (click)="sendContact(c)">
+                <span class="mini-av">{{ c.username.charAt(0).toUpperCase() }}</span>
+                <div>
+                    <div class="c-name">{{ c.username }}</div>
+                    <div class="c-num">OrdiApp : {{ c.ordiNumber }}</div>
+                </div>
+            </button>
+            }
+        </div>
+        }
+        }
+
+        @if (activePanel() === 'poll') {
+        <input class="field" type="text" [(ngModel)]="pollQuestion" placeholder="Posez une question..." />
+        @for (opt of pollOptions(); track $index) {
+        <input class="field" type="text" [ngModel]="opt" (ngModelChange)="updatePollOption($index, $event)"
+            [placeholder]="'Option ' + ($index + 1)" />
+        }
+        <label class="check-row">
+            <input type="checkbox" [(ngModel)]="pollAllowMultiple" />
+            <span>Autoriser plusieurs réponses</span>
+        </label>
+        <div class="btn-row">
+            <button type="button" class="secondary-btn" (click)="addPollOption()">+ Option</button>
+            <button type="button" class="primary-btn" (click)="submitPoll()">Envoyer le sondage</button>
+        </div>
+        }
+
+        @if (activePanel() === 'event') {
+        <input class="field" type="text" [(ngModel)]="eventTitle" placeholder="Nom de l'événement" />
+        <div class="btn-row">
+            <input class="field" type="date" [(ngModel)]="eventDate" />
+            <input class="field" type="time" [(ngModel)]="eventTime" />
+        </div>
+        <input class="field" type="text" [(ngModel)]="eventDescription" placeholder="Description (facultatif)" />
+        <button type="button" class="primary-btn" (click)="submitEvent()">Envoyer l'événement</button>
+        }
+
+        @if (activePanel() === 'ai') {
+        <div class="btn-row">
+            <input class="field" type="text" [(ngModel)]="aiPrompt" placeholder="Décrivez l'image à générer..." />
+            <button type="button" class="secondary-btn" (click)="generateAiImage()">Créer</button>
+        </div>
+        @if (aiPreviewUrl(); as preview) {
+        <div class="ai-preview-box">
+            <img [src]="preview" alt="Aperçu IA" (load)="aiLoading.set(false)" (error)="aiLoading.set(false)" />
+            @if (aiLoading()) {
+            <p class="hint">Génération en cours...</p>
+            } @else {
+            <button type="button" class="primary-btn" (click)="sendAiImage()">Envoyer l'image</button>
+            }
+        </div>
+        }
+        }
+    </div>
+    }
+</div>

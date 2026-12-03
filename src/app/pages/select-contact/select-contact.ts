@@ -13,6 +13,7 @@ import {
 } from 'firebase/firestore';
 import { firestoreDb } from '../../core/firebase.config';
 import { AuthService } from '../../core/services/auth';
+import { LanguageService } from '../../core/services/language';
 
 interface ContactUser {
   uid: string;
@@ -33,6 +34,7 @@ export class SelectContact implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private authService = inject(AuthService);
+  lang = inject(LanguageService);
 
   mode = signal<'chat' | 'group' | 'call'>('chat');
   groupName = signal('');
@@ -81,7 +83,7 @@ export class SelectContact implements OnInit {
         const data = userSnap.data();
         list.push({
           uid: otherUid,
-          username: data['username'] || 'Utilisateur',
+          username: data['username'] || this.lang.t('common.user'),
           ordiNumber: data['ordiNumber'] || '---',
           photoUrl: data['photoUrl'] || null,
           about: data['about'] || '',
@@ -99,7 +101,7 @@ export class SelectContact implements OnInit {
     this.foundUser.set(null);
 
     if (!/^\d{3}$/.test(num)) {
-      this.searchError.set('Entrez un numéro exact à 3 chiffres.');
+      this.searchError.set(this.lang.t('select.errInvalidNumber'));
       return;
     }
 
@@ -113,20 +115,20 @@ export class SelectContact implements OnInit {
       const snap = await getDocs(q);
 
       if (snap.empty) {
-        this.searchError.set(`Aucun utilisateur trouvé avec le numéro ${num}.`);
+        this.searchError.set(this.lang.t('select.errNotFound', { num }));
         return;
       }
 
       const userDoc = snap.docs[0];
       if (userDoc.id === myUid) {
-        this.searchError.set('C’est votre propre numéro OrdiApp.');
+        this.searchError.set(this.lang.t('select.errOwnNumber'));
         return;
       }
 
       const data = userDoc.data();
       const user: ContactUser = {
         uid: userDoc.id,
-        username: data['username'] || 'Utilisateur',
+        username: data['username'] || this.lang.t('common.user'),
         ordiNumber: data['ordiNumber'] || num,
         photoUrl: data['photoUrl'] || null,
         about: data['about'] || '',
@@ -178,14 +180,15 @@ export class SelectContact implements OnInit {
     const name = this.groupName().trim();
     if (!me || !members.length || !name) return;
 
+    const locale = this.lang.currentLang() === 'en' ? 'en-US' : 'fr-FR';
     this.isCreating.set(true);
     try {
       const docRef = await addDoc(collection(firestoreDb, 'groups'), {
         name,
         members: [me.uid, ...members],
         createdBy: me.uid,
-        lastMessage: 'Groupe créé',
-        time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+        lastMessage: this.lang.t('select.groupCreated'),
+        time: new Date().toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
         createdAt: serverTimestamp(),
       });
       this.router.navigate(['/chat', docRef.id]);
@@ -205,6 +208,7 @@ export class SelectContact implements OnInit {
       selectedIds.length === 1
         ? [me.uid, selectedIds[0]].sort().join('_')
         : `call_${Date.now()}`;
+    const locale = this.lang.currentLang() === 'en' ? 'en-US' : 'fr-FR';
 
     await addDoc(collection(firestoreDb, 'calls'), {
       chatId,
@@ -213,7 +217,7 @@ export class SelectContact implements OnInit {
       type,
       direction: 'outgoing',
       isGroup: selectedIds.length > 1,
-      date: new Date().toLocaleString('fr-FR', {
+      date: new Date().toLocaleString(locale, {
         day: 'numeric',
         month: 'long',
         hour: '2-digit',

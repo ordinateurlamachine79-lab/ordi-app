@@ -12,6 +12,7 @@ import {
 import { firestoreDb } from '../../core/firebase.config';
 import { AuthService } from '../../core/services/auth';
 import { SearchService } from '../../core/services/search';
+import { LanguageService } from '../../core/services/language';
 
 interface CallItem {
   id: string;
@@ -43,6 +44,7 @@ export class Appels implements OnDestroy {
   private userCache = new Map<string, { username: string; photoUrl: string | null }>();
 
   calls = signal<CallItem[]>([]);
+  lang = inject(LanguageService);
 
   constructor() {
     effect(() => {

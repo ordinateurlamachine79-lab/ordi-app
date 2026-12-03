@@ -1,4 +1,6 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
+import { LanguageService } from '../../../../core/services/language';
+
 
 @Component({
   selector: 'app-chat-header',
@@ -7,6 +9,9 @@ import { Component, input, output, signal } from '@angular/core';
   styleUrl: './chat-header.scss',
 })
 export class ChatHeader {
+
+  lang = inject(LanguageService);
+
   contactName = input.required<string>();
   photoUrl = input<string | null>(null);
   subtitle = input<string>('');

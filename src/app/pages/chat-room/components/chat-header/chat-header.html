@@ -56,10 +56,10 @@
     @if (isMenuOpen()) {
     <div class="menu-backdrop" (click)="isMenuOpen.set(false)"></div>
     <div class="dropdown-menu">
-        <button type="button" (click)="isMenuOpen.set(false)">Afficher le contact</button>
-        <button type="button" (click)="isMenuOpen.set(false)">Médias, liens et docs</button>
-        <button type="button" (click)="isMenuOpen.set(false)">Rechercher</button>
-        <button type="button" (click)="isMenuOpen.set(false); clearChat.emit()">Effacer le contenu</button>
+        <button type="button" (click)="isMenuOpen.set(false); openProfile.emit()">{{ lang.t('chat.viewContact') }}</button>
+        <button type="button" (click)="isMenuOpen.set(false); openProfile.emit()">{{ lang.t('chat.mediaLinksDocs') }}</button>
+        <button type="button" (click)="isMenuOpen.set(false)">{{ lang.t('common.search') }}</button>
+        <button type="button" (click)="isMenuOpen.set(false); clearChat.emit()">{{ lang.t('chat.clearChat') }}</button>
     </div>
     }
 </header>

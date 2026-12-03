@@ -11,4 +11,22 @@
 </div>
 }
 
+@if (notifService.activeBanner(); as notif) {
+<div class="msg-toast" (click)="openNotifChat()">
+    <div class="toast-avatar">
+        @if (notif.senderPhoto) {
+        <img [src]="notif.senderPhoto" [alt]="notif.senderName" />
+        } @else {
+        {{ notif.senderName.charAt(0).toUpperCase() }}
+        }
+    </div>
+    <div class="toast-body">
+        <strong>{{ notif.senderName }}</strong>
+        <span>{{ notif.messageText }}</span>
+    </div>
+    <button type="button" class="toast-close" (click)="notifService.dismissBanner(); $event.stopPropagation()"
+        aria-label="Fermer">✕</button>
+</div>
+}
+
 <router-outlet />

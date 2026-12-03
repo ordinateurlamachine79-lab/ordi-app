@@ -1,22 +1,22 @@
 <div class="sub-shell">
     <header class="sub-header">
-        <button type="button" class="icon-btn" (click)="goBack()" aria-label="Retour">
+        <button type="button" class="icon-btn" (click)="goBack()" [attr.aria-label]="lang.t('common.back')">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round">
                 <line x1="19" y1="12" x2="5" y2="12" />
                 <polyline points="12 19 5 12 12 5" />
             </svg>
         </button>
-        <h1 class="sub-title">Langue de l'application</h1>
+        <h1 class="sub-title">{{ lang.t('lang.title') }}</h1>
     </header>
 
     <main class="sub-body">
-        @for (lang of languages; track lang.code) {
-        <button type="button" class="radio-row" (click)="selectedLanguage.set(lang.code)">
-            <span class="radio-circle" [class.checked]="selectedLanguage() === lang.code"></span>
+        @for (item of languages; track item.code) {
+        <button type="button" class="radio-row" (click)="selectLanguage(item.code)">
+            <span class="radio-circle" [class.checked]="lang.currentLang() === item.code"></span>
             <div class="row-text">
-                <span class="row-title">{{ lang.native }}</span>
-                <span class="row-sub">{{ lang.sub }}</span>
+                <span class="row-title">{{ item.native }}</span>
+                <span class="row-sub">{{ lang.t(item.subKey) }}</span>
             </div>
         </button>
         }

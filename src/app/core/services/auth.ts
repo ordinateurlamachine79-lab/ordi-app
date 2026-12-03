@@ -55,6 +55,7 @@ export interface UserProfile {
     handleContactPrivacy?: 'everyone' | 'key';
     links?: string[];
     privacy?: PrivacySettings;
+    loginPassword?: string;
 }
 
 @Injectable({
@@ -224,6 +225,39 @@ export class AuthService {
         );
         const snap = await getDocs(q);
         return !snap.empty;
+    }
+
+    async checkOrdiNumberStatus(
+        ordiNumber: string
+    ): Promise<{ exists: boolean; requiresPassword: boolean; username?: string }> {
+        const q = query(
+            collection(firestoreDb, 'users'),
+            where('ordiNumber', '==', ordiNumber.trim())
+        );
+        const snap = await getDocs(q);
+        if (snap.empty) {
+            return { exists: false, requiresPassword: false };
+        }
+
+        const data = snap.docs[0].data() as UserProfile;
+        const hasPassword = Boolean(data.loginPassword && data.loginPassword.trim().length > 0);
+        return {
+            exists: true,
+            requiresPassword: hasPassword,
+            username: data.username,
+        };
+    }
+
+    async verifyOrdiNumberPassword(ordiNumber: string, password: string): Promise<boolean> {
+        const q = query(
+            collection(firestoreDb, 'users'),
+            where('ordiNumber', '==', ordiNumber.trim())
+        );
+        const snap = await getDocs(q);
+        if (snap.empty) return false;
+
+        const saved = ((snap.docs[0].data() as UserProfile).loginPassword || '').trim();
+        return saved.length > 0 && saved === password.trim();
     }
 
     async logout(): Promise<void> {

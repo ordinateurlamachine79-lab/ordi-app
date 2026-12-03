@@ -1,21 +1,21 @@
-<main class="chat-body" (click)="bodyClick.emit()">
-    <div class="date-pill">Aujourd'hui</div>
+<main #scrollContainer class="chat-body" (scroll)="onScroll()" (click)="bodyClick.emit()">
+    <div class="date-pill">{{ lang.t('chat.today') }}</div>
 
     <div class="encryption-banner">
         <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor">
             <path
                 d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z" />
         </svg>
-        <span>Les messages et les appels sont chiffrés de bout en bout.</span>
+        <span>{{ lang.t('chat.encrypted') }}</span>
     </div>
 
     @if (contactName()) {
-    <div class="system-pill">{{ contactName() }} fait partie de vos contacts.</div>
+    <div class="system-pill">{{ lang.t('chat.inContacts', { name: contactName() }) }}</div>
     }
 
     @for (msg of messages(); track msg.id) {
     <div class="message-row" [class.mine]="isMe(msg)">
-        <div class="bubble" (dblclick)="replySelect.emit(msg)">
+        <div class="bubble" [class.sticker-bubble]="msg.type === 'sticker'" (dblclick)="replySelect.emit(msg)">
             @if (msg.replyTo) {
             <div class="reply-box">
                 <span class="reply-author">{{ msg.replyTo.author }}</span>
@@ -24,8 +24,8 @@
             }
 
             @if (msg.type === 'image' && msg.mediaUrl) {
-            <img [src]="msg.mediaUrl" alt="Photo" class="chat-img" />
-            } @else if (msg.type === 'audio' && msg.mediaUrl) {
+            <img [src]="resolveImageUrl(msg.mediaUrl)" alt="Photo" class="chat-img" (load)="onMediaLoad()" /> } @else if
+            (msg.type === 'audio' && msg.mediaUrl) {
             <div class="voice-card">
                 <button type="button" class="voice-play-btn" (click)="toggleVoice(msg)" aria-label="Lire le vocal">
                     @if (playingId() === msg.id) {
@@ -59,20 +59,17 @@
                         <span class="voice-time">
                             {{ msg.time }}
                             @if (msg.status === 'sending') {
-                            <!-- En cours d'envoi (horloge) -->
                             <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="#667781"
                                 stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                                 <circle cx="8" cy="8" r="6.2" />
                                 <polyline points="8 4.5 8 8 10.5 9.5" />
                             </svg>
                             } @else if (msg.status === 'sent' || !msg.status) {
-                            <!-- 1 coche grise : enregistré -->
                             <svg viewBox="0 0 16 15" width="14" height="12" fill="none" stroke="#667781"
                                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="2.5 8.5 6 12 13.5 4" />
                             </svg>
                             } @else {
-                            <!-- 2 coches : grises si reçu (delivered), bleues si lu (read) -->
                             <svg viewBox="0 0 20 15" width="16" height="12" fill="none"
                                 [attr.stroke]="msg.status === 'read' ? '#53bdeb' : '#667781'" stroke-width="1.8"
                                 stroke-linecap="round" stroke-linejoin="round">
@@ -108,14 +105,85 @@
                         </svg>
                     </span>
                 </div>
-            </div> } @else if (msg.type === 'document' && msg.mediaUrl) {
-            <a [href]="msg.mediaUrl" target="_blank" class="chat-doc">
-                {{ msg.fileName || 'Document' }}
+            </div>
+
+            } @else if (msg.type === 'video' && msg.mediaUrl) {
+            <div class="video-wrap">
+                <video [src]="msg.mediaUrl" controls playsinline class="chat-video"
+                    (loadedmetadata)="onMediaLoad()"></video>
+                @if (!msg.mediaUrl.startsWith('data:') && !msg.mediaUrl.startsWith('blob:')) {
+                <a [href]="msg.mediaUrl" target="_blank" class="video-open-link">{{ lang.t('chat.openVideo') }}</a>
+                }
+            </div>
+
+
+            } @else if (msg.type === 'document' && msg.mediaUrl) {
+            <a [href]="msg.mediaUrl" [attr.download]="msg.fileName || 'document'" target="_blank" class="chat-doc"
+                (click)="openDocument(msg, $event)">
+                📄 {{ msg.fileName || 'Document' }}
             </a>
+            } @else if (msg.type === 'gif' && msg.mediaUrl) {
+            <div class="gif-wrap">
+                <img [src]="msg.mediaUrl" alt="GIF" class="chat-img" (load)="onMediaLoad()" />
+                <span class="gif-pill">GIF</span>
+            </div>
+            } @else if (msg.type === 'sticker' && msg.mediaUrl) {
+            <img [src]="msg.mediaUrl" alt="Sticker" class="chat-sticker" (load)="onMediaLoad()" />
+            } @else if (msg.type === 'location' && msg.location) {
+            <a class="location-card"
+                [href]="msg.location.lat ? ('https://maps.google.com/?q=' + msg.location.lat + ',' + msg.location.lng) : ('https://maps.google.com/?q=' + msg.location.label)"
+                target="_blank">
+                <span>{{ lang.t('chat.openMaps') }}</span>
+                <div class="loc-info">
+                    <strong>{{ msg.location.label }}</strong>
+                    <span>Ouvrir dans Google Maps</span>
+                </div>
+            </a>
+            } @else if (msg.type === 'contact' && msg.contact) {
+            <div class="contact-card">
+                <div class="contact-av">{{ msg.contact.name.charAt(0).toUpperCase() }}</div>
+                <div class="contact-info">
+                    <strong>{{ msg.contact.name }}</strong>
+                    <span>Numéro OrdiApp : {{ msg.contact.ordiNumber }}</span>
+                </div>
+            </div>
+            } @else if (msg.type === 'poll' && msg.poll) {
+            <div class="poll-card">
+                <div class="poll-q">{{ msg.poll.question }}</div>
+                @for (opt of msg.poll.options; track opt.id) {
+                <button type="button" class="poll-opt" [class.voted]="hasVoted(opt.votes)"
+                    (click)="votePoll.emit({ messageId: msg.id, optionId: opt.id })">
+                    <div class="poll-opt-top">
+                        <span>{{ opt.text }}</span>
+                        <span>{{ opt.votes.length || 0 }}</span>
+                    </div>
+                    <div class="poll-bar-bg">
+                        <div class="poll-bar-fill" [style.width.%]="getPollPercent(msg, opt.id)"></div>
+                    </div>
+                </button>
+                }
+            </div>
+            } @else if (msg.type === 'event' && msg.event) {
+            <div class="event-card">
+                <div class="event-head">
+                    <span class="event-ico">📅</span>
+                    <div>
+                        <strong>{{ msg.event.title }}</strong>
+                        <div class="event-date">{{ msg.event.date }} à {{ msg.event.time }}</div>
+                    </div>
+                </div>
+                @if (msg.event.description) {
+                <p class="event-desc">{{ msg.event.description }}</p>
+                }
+                <button type="button" class="event-btn" [class.going]="isGoing(msg.event.going)"
+                    (click)="toggleEvent.emit(msg.id)">
+                    {{ isGoing(msg.event.going) ? lang.t('chat.going', { count: msg.event.going.length || 0 }) :
+                    lang.t('chat.joinEvent', { count: msg.event.going.length || 0 }) }}
+                </button>
+            </div>
             }
 
             @if (msg.type !== 'audio') {
-
             <div class="text-meta-wrap">
                 @if (msg.text) {
                 <span class="msg-text">{{ msg.text }}</span>
@@ -124,20 +192,17 @@
                 <span class="msg-meta">
                     <span class="time-text">{{ msg.time }}</span>
                     @if (msg.status === 'sending') {
-                    <!-- En cours d'envoi (horloge) -->
                     <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="#667781" stroke-width="1.6"
                         stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="8" cy="8" r="6.2" />
                         <polyline points="8 4.5 8 8 10.5 9.5" />
                     </svg>
                     } @else if (msg.status === 'sent' || !msg.status) {
-                    <!-- 1 coche grise : enregistré -->
                     <svg viewBox="0 0 16 15" width="14" height="14" fill="none" stroke="#667781" stroke-width="1.8"
                         stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="2.5 8.5 6 12 13.5 4" />
                     </svg>
                     } @else {
-                    <!-- 2 coches : grises si reçu (delivered), bleues si lu (read) -->
                     <svg viewBox="0 0 20 15" width="17" height="14" fill="none"
                         [attr.stroke]="msg.status === 'read' ? '#53bdeb' : '#667781'" stroke-width="1.8"
                         stroke-linecap="round" stroke-linejoin="round">

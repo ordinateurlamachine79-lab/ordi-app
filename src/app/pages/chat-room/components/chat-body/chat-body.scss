@@ -374,12 +374,205 @@
 }
 
 @keyframes typingBounce {
-    0%, 60%, 100% {
+
+    0%,
+    60%,
+    100% {
         transform: translateY(0);
         opacity: 0.45;
     }
+
     30% {
         transform: translateY(-4px);
         opacity: 1;
     }
+}
+
+/* Stickers sans fond de bulle */
+.bubble.sticker-bubble {
+    background-color: transparent !important;
+    box-shadow: none !important;
+    padding: 2px !important;
+
+    .msg-meta {
+        background: rgba(255, 255, 255, 0.85);
+        padding: 2px 6px;
+        border-radius: 999px;
+    }
+}
+
+.chat-sticker {
+    width: 138px;
+    height: 138px;
+    object-fit: contain;
+    display: block;
+}
+
+.gif-wrap {
+    position: relative;
+    display: inline-block;
+
+    .gif-pill {
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        background: rgba(0, 0, 0, 0.55);
+        color: #ffffff;
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 6px;
+        border-radius: 6px;
+    }
+}
+
+.location-card,
+.contact-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.04);
+    text-decoration: none;
+    color: #111b21;
+    min-width: 210px;
+
+    .loc-pin,
+    .contact-av {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #a63a3a;
+        color: #ffffff;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+    }
+
+    strong {
+        display: block;
+        font-size: 13.5px;
+    }
+
+    span {
+        font-size: 12px;
+        color: #667781;
+    }
+}
+
+.poll-card {
+    min-width: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    .poll-q {
+        font-weight: 700;
+        font-size: 14px;
+        margin-bottom: 2px;
+    }
+
+    .poll-opt {
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        background: rgba(255, 255, 255, 0.7);
+        border-radius: 8px;
+        padding: 7px 9px;
+        text-align: left;
+        cursor: pointer;
+
+        &.voted {
+            border-color: #a63a3a;
+        }
+    }
+
+    .poll-opt-top {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        font-weight: 500;
+        margin-bottom: 4px;
+    }
+
+    .poll-bar-bg {
+        height: 5px;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+    }
+
+    .poll-bar-fill {
+        height: 100%;
+        background: #a63a3a;
+        transition: width 0.2s ease;
+    }
+}
+
+.event-card {
+    min-width: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    .event-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .event-ico {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: #f8e8e8;
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+    }
+
+    .event-date {
+        font-size: 12px;
+        color: #667781;
+    }
+
+    .event-desc {
+        margin: 0;
+        font-size: 13px;
+        color: #54656f;
+    }
+
+    .event-btn {
+        border: none;
+        border-radius: 999px;
+        padding: 7px 12px;
+        background: #a63a3a;
+        color: #ffffff;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+
+        &.going {
+            background: #2e7d32;
+        }
+    }
+}
+
+.video-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.chat-video {
+    display: block;
+    max-width: 240px;
+    max-height: 280px;
+    border-radius: 8px;
+    background: #000000;
+}
+
+.video-open-link {
+    font-size: 12px;
+    color: #a63a3a;
+    text-decoration: underline;
 }

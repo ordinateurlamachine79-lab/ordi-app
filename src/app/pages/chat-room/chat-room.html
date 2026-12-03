@@ -1,13 +1,16 @@
 <div class="chat-shell">
     <app-chat-header [contactName]="contactName()" [photoUrl]="contactPhoto()"
-        [subtitle]="isContactTyping() ? 'en train d’écrire...' : contactSubtitle()" (back)="goBack()"
+        [subtitle]="isContactTyping() ? lang.t('chat.typing') : contactSubtitle()" (back)="goBack()"
         (call)="startCall($event)" (openProfile)="openContactProfile()" />
     <app-chat-body [messages]="allMessages()" [currentUserId]="authService.userProfile()?.uid || ''"
         [currentUserPhoto]="authService.userProfile()?.photoUrl || null"
         [currentUserName]="authService.userProfile()?.username || ''" [contactName]="contactName()"
         [contactPhoto]="contactPhoto()" [isContactTyping]="isContactTyping()" (bodyClick)="footer.closeDrawers()"
-        (replySelect)="replyingTo.set($event)" />
-    <app-chat-footer #footer [replyingTo]="replyingTo()" (cancelReply)="replyingTo.set(null)"
-        (typingChange)="onActivityChange($event ? 'typing' : null)" (activityChange)="onActivityChange($event)"
-        (sendText)="handleSendText($event)" (sendFile)="handleSendFile($event)" (sendVoice)="handleSendVoice($event)" />
+        (replySelect)="replyingTo.set($event)" (votePoll)="handleVotePoll($event)"
+        (toggleEvent)="handleToggleEvent($event)" />
+    <app-chat-footer #footer [replyingTo]="replyingTo()" [recentMedia]="recentMedia()"
+        (cancelReply)="replyingTo.set(null)" (typingChange)="onActivityChange($event ? 'typing' : null)"
+        (activityChange)="onActivityChange($event)" (sendText)="handleSendText($event)"
+        (sendFile)="handleSendFile($event)" (sendVoice)="handleSendVoice($event)"
+        (sendRichMessage)="handleSendRichMessage($event)" />
 </div>

@@ -1,7 +1,8 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/services/auth';
+import { LanguageService } from '../../core/services/language';
 
 @Component({
   selector: 'app-profil',
@@ -13,32 +14,32 @@ import { AuthService } from '../../core/services/auth';
 export class Profil {
   private router = inject(Router);
   authService = inject(AuthService);
+  lang = inject(LanguageService);
 
   isDarkMode = signal(false);
   selectedAccent = signal('#a63a3a');
-  selectedLanguage = signal('fr');
 
   searchOpen = signal(false);
   searchQuery = signal('');
 
-  readonly profilFeatures = [
-    { title: 'Modifier le profil', desc: 'Photo, nom, infos, @nom, liens', route: '/profil/edit' },
-    { title: 'Compte', desc: 'Notifications de sécurité, changement de numéro', route: '/profil/compte' },
-    { title: 'Confidentialité', desc: 'Présence, photo, statut, bloqués', route: '/profil/confidentialite' },
-    { title: 'Messages éphémères', desc: 'Délai avant disparition', route: '/profil/confidentialite', section: 'disappearing' },
-    { title: 'Comptes bloqués', desc: 'Bloquer ou débloquer un contact', route: '/profil/confidentialite', section: 'blocked' },
-    { title: 'Discussions', desc: 'Historique des discussions, sauvegarde', route: '/profil/discussions' },
-    { title: 'Apparence', desc: 'Mode sombre, couleurs, thèmes', route: '/profil/apparence' },
-    { title: 'Notifications', desc: 'Sonneries des messages, groupes et appels', route: '/profil/notifications' },
-    { title: "Télécharger l'application", desc: 'Version Android (APK), Apple, Windows', route: '/profil/telecharger' },
-    { title: "Langue de l'application", desc: 'Changer la langue', route: '/profil/langue' },
-    { title: 'Aide et commentaires', desc: "Centre d'aide, contact, infos", route: '/profil/aide' },
-  ];
+  profilFeatures = computed(() => [
+    { title: this.lang.t('profil.editProfile'), desc: this.lang.t('profil.editProfileDesc'), route: '/profil/edit' },
+    { title: this.lang.t('profil.account'), desc: this.lang.t('profil.accountDesc'), route: '/profil/compte' },
+    { title: this.lang.t('profil.privacy'), desc: this.lang.t('profil.privacyDesc'), route: '/profil/confidentialite' },
+    { title: this.lang.t('profil.disappearing'), desc: this.lang.t('profil.disappearingDesc'), route: '/profil/confidentialite', section: 'disappearing' },
+    { title: this.lang.t('profil.blocked'), desc: this.lang.t('profil.blockedDesc'), route: '/profil/confidentialite', section: 'blocked' },
+    { title: this.lang.t('profil.chats'), desc: this.lang.t('profil.chatsDesc'), route: '/profil/discussions' },
+    { title: this.lang.t('profil.appearance'), desc: this.lang.t('profil.appearanceDesc'), route: '/profil/apparence' },
+    { title: this.lang.t('profil.notifications'), desc: this.lang.t('profil.notificationsDesc'), route: '/profil/notifications' },
+    { title: this.lang.t('profil.download'), desc: this.lang.t('profil.downloadDesc'), route: '/profil/telecharger' },
+    { title: this.lang.t('profil.language'), desc: this.lang.t('lang.currentLabel'), route: '/profil/langue' },
+    { title: this.lang.t('profil.help'), desc: this.lang.t('profil.helpDesc'), route: '/profil/aide' },
+  ]);
 
   filteredFeatures() {
     const q = this.searchQuery().trim().toLowerCase();
     if (!q) return [];
-    return this.profilFeatures.filter(
+    return this.profilFeatures().filter(
       (f) => f.title.toLowerCase().includes(q) || f.desc.toLowerCase().includes(q)
     );
   }
@@ -56,6 +57,6 @@ export class Profil {
   }
 
   getLanguageLabel(): string {
-    return this.selectedLanguage() === 'fr' ? "Français (langue de l'appareil)" : this.selectedLanguage();
+    return this.lang.t('lang.currentLabel');
   }
 }

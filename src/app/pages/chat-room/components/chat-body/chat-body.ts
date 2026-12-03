@@ -1,6 +1,7 @@
-import { Component, OnDestroy, inject, input, output, signal } from '@angular/core';
+import { Component, ElementRef, OnDestroy, effect, inject, input, output, signal, viewChild } from '@angular/core';
 import { ChatMessage } from '../../../../core/services/firestore';
 import { Drive } from '../../../../core/services/drive';
+import { LanguageService } from '../../../../core/services/language';
 
 @Component({
   selector: 'app-chat-body',
@@ -20,6 +21,14 @@ export class ChatBody implements OnDestroy {
 
   replySelect = output<ChatMessage>();
   bodyClick = output<void>();
+  votePoll = output<{ messageId: string; optionId: string }>();
+  toggleEvent = output<string>();
+
+  lang = inject(LanguageService);
+
+  scrollContainer = viewChild<ElementRef<HTMLElement>>('scrollContainer');
+  private hasInitialScrolled = false;
+  private isNearBottom = true;
 
   private drive = inject(Drive);
 
@@ -37,10 +46,100 @@ export class ChatBody implements OnDestroy {
     65, 45, 95, 70, 40, 85, 55, 30, 60, 75, 45, 35, 50,
   ];
 
+  constructor() {
+    effect(() => {
+      const list = this.messages();
+      const typing = this.isContactTyping();
+
+      if (list.length === 0) {
+        this.hasInitialScrolled = false;
+        return;
+      }
+
+      const lastMsg = list[list.length - 1];
+      const sentByMe = lastMsg ? this.isMe(lastMsg) : false;
+
+      if (!this.hasInitialScrolled) {
+        // Ouverture de la conversation : saut instantané sur le dernier message
+        this.hasInitialScrolled = true;
+        this.scrollToBottom(false);
+      } else if (this.isNearBottom || sentByMe || typing) {
+        // Nouveau message ou indicateur "en train d'écrire"
+        this.scrollToBottom(true);
+      }
+    });
+  }
+
+  onScroll(): void {
+    const el = this.scrollContainer()?.nativeElement;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    this.isNearBottom = distanceFromBottom < 120;
+  }
+
+  onMediaLoad(): void {
+    if (this.isNearBottom) {
+      this.scrollToBottom(false);
+    }
+  }
+
+
+
+  resolveImageUrl(url?: string): string {
+    if (!url) return '';
+    // Répare les anciens liens Google Drive bloqués dans <img>
+    const match = url.match(/(?:id=|\/d\/)([a-zA-Z0-9_-]{20,})/);
+    if (url.includes('drive.google.com') && match?.[1]) {
+      return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000`;
+    }
+    return url;
+  }
+
+  openDocument(msg: ChatMessage, event: Event): void {
+    if (!msg.mediaUrl) return;
+    if (msg.mediaUrl.startsWith('data:')) {
+      event.preventDefault();
+      const link = document.createElement('a');
+      link.href = msg.mediaUrl;
+      link.download = msg.fileName || 'document';
+      link.click();
+    }
+  }
+
+
+
+
+  scrollToBottom(smooth = false): void {
+    setTimeout(() => {
+      const el = this.scrollContainer()?.nativeElement;
+      if (!el) return;
+      if (smooth) {
+        el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+      } else {
+        el.scrollTop = el.scrollHeight;
+      }
+    }, 0);
+  }
+
   isMe(msg: ChatMessage): boolean {
     return msg.senderUid === this.currentUserId();
   }
 
+  getPollPercent(msg: ChatMessage, optionId: string): number {
+    const opts = msg.poll?.options || [];
+    const total = opts.reduce((sum, o) => sum + (o.votes?.length || 0), 0);
+    if (total === 0) return 0;
+    const target = opts.find((o) => o.id === optionId);
+    return Math.round(((target?.votes?.length || 0) / total) * 100);
+  }
+
+  hasVoted(votes?: string[]): boolean {
+    return Boolean(votes?.includes(this.currentUserId()));
+  }
+
+  isGoing(going?: string[]): boolean {
+    return Boolean(going?.includes(this.currentUserId()));
+  }
 
   async toggleVoice(msg: ChatMessage): Promise<void> {
     if (!msg.id || !msg.mediaUrl || this.isLoadingAudio) return;
@@ -53,7 +152,6 @@ export class ChatBody implements OnDestroy {
 
     this.stopAudio();
 
-    // Créer l'élément Audio tout de suite dans le clic utilisateur (évite le blocage navigateur)
     const audio = new Audio();
     this.audioPlayer = audio;
     this.playingId.set(msg.id);
@@ -75,7 +173,6 @@ export class ChatBody implements OnDestroy {
       }
     }
 
-    // Si l'utilisateur a stoppé ou changé de vocal pendant le chargement
     if (this.audioPlayer !== audio) return;
 
     const parseDuration = (d?: string): number => {

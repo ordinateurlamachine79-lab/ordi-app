@@ -8,7 +8,7 @@
 
     <!-- En-tête : Réduire | Nom + Chiffrement + Statut | Ajouter un participant -->
     <header class="call-top-bar">
-        <button type="button" class="top-circle-btn" (click)="openChat()" aria-label="Réduire">
+        <button type="button" class="top-circle-btn" (click)="openChat()" [attr.aria-label]="lang.t('call.minimize')">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="4 14 10 14 10 20" />
@@ -25,12 +25,12 @@
                     <rect x="5" y="11" width="14" height="10" rx="2" />
                     <path d="M8 11V7a4 4 0 0 1 8 0v4" />
                 </svg>
-                Chiffré de bout en bout
+                {{ lang.t('call.encrypted') }}
             </span>
             <span class="call-status">{{ statusLabel() }}</span>
         </div>
 
-        <button type="button" class="top-circle-btn" aria-label="Ajouter un participant">
+        <button type="button" class="top-circle-btn" [attr.aria-label]="lang.t('call.addParticipant')">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round">
                 <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
@@ -65,7 +65,7 @@
                         <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" />
                     </svg>
                 </span>
-                <span class="ctrl-label">Haut-parleur</span>
+                <span class="ctrl-label">{{ lang.t('call.speaker') }}</span>
             </button>
 
             <button type="button" class="grid-item" (click)="toggleVideoMode()">
@@ -75,7 +75,7 @@
                         <rect x="1" y="5" width="15" height="14" rx="2" />
                     </svg>
                 </span>
-                <span class="ctrl-label">Vidéo</span>
+                <span class="ctrl-label">{{ lang.t('call.video') }}</span>
             </button>
 
             <button type="button" class="grid-item" (click)="toggleMute()">
@@ -89,7 +89,7 @@
                         }
                     </svg>
                 </span>
-                <span class="ctrl-label">Désactiver le micro</span>
+                <span class="ctrl-label">{{ lang.t('call.mute') }}</span>
             </button>
 
             <button type="button" class="grid-item" (click)="isMoreOpen.set(!isMoreOpen())">
@@ -100,7 +100,7 @@
                         <circle cx="19" cy="12" r="2" />
                     </svg>
                 </span>
-                <span class="ctrl-label">Plus</span>
+                <span class="ctrl-label">{{ lang.t('call.more') }}</span>
             </button>
 
             <button type="button" class="grid-item" (click)="isMoreOpen.set(true)">
@@ -111,7 +111,7 @@
                         <polyline points="9 11 12 8 15 11" />
                     </svg>
                 </span>
-                <span class="ctrl-label">Partager</span>
+                <span class="ctrl-label">{{ lang.t('call.share') }}</span>
             </button>
 
             <button type="button" class="grid-item" (click)="endCall()">
@@ -122,7 +122,7 @@
                             d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 2 4.11 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91" />
                     </svg>
                 </span>
-                <span class="ctrl-label">Terminer</span>
+                <span class="ctrl-label">{{ lang.t('call.end') }}</span>
             </button>
         </div>
     </section>
@@ -164,7 +164,7 @@
     </div>
     }
 
-    <!-- Menu Plus (Partager l'écran / Envoyer un message) -->
+    <!-- Menu Plus -->
     @if (isMoreOpen()) {
     <div class="more-backdrop" (click)="isMoreOpen.set(false)"></div>
     <div class="more-sheet">
@@ -174,13 +174,13 @@
                 <polyline points="12 14 12 8" />
                 <polyline points="9 11 12 8 15 11" />
             </svg>
-            <span>Partager l'écran</span>
+            <span>{{ lang.t('call.shareScreen') }}</span>
         </button>
         <button type="button" class="more-option" (click)="openChat()">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
             </svg>
-            <span>Envoyer un message</span>
+            <span>{{ lang.t('call.sendMessage') }}</span>
         </button>
     </div>
     }

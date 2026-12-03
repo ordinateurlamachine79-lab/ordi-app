@@ -3,11 +3,13 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { firestoreDb } from '../../core/firebase.config';
 import { AuthService } from '../../core/services/auth';
 import { Drive } from '../../core/services/drive';
-import { ChatMessage,ChatActivity, Firestore } from '../../core/services/firestore';
+import { ChatMessage, ChatActivity, RichMessagePayload, Firestore } from '../../core/services/firestore';
 import { ChatHeader } from './components/chat-header/chat-header';
 import { ChatBody } from './components/chat-body/chat-body';
 import { ChatFooter } from './components/chat-footer/chat-footer';
 import { doc, getDoc, onSnapshot, Unsubscribe } from 'firebase/firestore';
+import { LanguageService } from '../../core/services/language';
+
 
 
 @Component({
@@ -24,8 +26,10 @@ export class ChatRoom implements OnInit, OnDestroy {
   private drive = inject(Drive);
   private firestore = inject(Firestore);
 
+  lang = inject(LanguageService);
+
   chatId = signal(this.route.snapshot.paramMap.get('id') || 'contact');
-  contactName = signal('Chargement...');
+  contactName = signal(this.lang.t('common.loading'));
   contactPhoto = signal<string | null>(null);
   contactSubtitle = signal('');
 
@@ -104,7 +108,7 @@ export class ChatRoom implements OnInit, OnDestroy {
       this.contactName.set(data['name'] || 'Groupe');
       this.contactPhoto.set(data['photoUrl'] || null);
       const count = Array.isArray(data['members']) ? data['members'].length : 0;
-      this.contactSubtitle.set(count > 0 ? `${count} membres` : '');
+      this.contactSubtitle.set(count > 0 ? this.lang.t('chat.members', { count }) : '');
       return;
     }
 
@@ -170,20 +174,62 @@ export class ChatRoom implements OnInit, OnDestroy {
     }
   }
 
+  private compressChatImage(file: File, maxSize = 1080, quality = 0.78): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > maxSize || height > maxSize) {
+            if (width >= height) {
+              height = Math.round((height * maxSize) / width);
+              width = maxSize;
+            } else {
+              width = Math.round((width * maxSize) / height);
+              height = maxSize;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return reject('Canvas indisponible');
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = reject;
+        img.src = reader.result as string;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
   async handleSendFile(payload: { file: File; subFolder: 'Medias' | 'Documents' }) {
     const user = this.authService.userProfile();
-    if (!user?.driveFolderId) return;
-    if (payload.subFolder === 'Documents' && payload.file.size > 7 * 1024 * 1024) {
-      alert('Le document dépasse la limite de 7 Mo.');
+    if (!user) return;
+
+    const maxBytes = 15 * 1024 * 1024; // 15 Mo max
+    if (payload.file.size > maxBytes) {
+      alert('Le fichier dépasse la limite de 15 Mo.');
       return;
     }
+
+    const isImage = payload.file.type.startsWith('image/');
+    const isVideo = payload.file.type.startsWith('video/');
+    const type: 'image' | 'video' | 'document' = isImage
+      ? 'image'
+      : isVideo
+        ? 'video'
+        : 'document';
+    const driveFolder: 'Medias' | 'Documents' = isImage || isVideo ? 'Medias' : 'Documents';
 
     const tempId = `temp_${Date.now()}`;
     const localUrl = URL.createObjectURL(payload.file);
     const time = this.getCurrentTime();
-    const type = payload.subFolder === 'Medias' ? 'image' : 'document';
 
-    // 1. Affichage immédiat à 0 ms (horloge)
+    // 1. Affichage immédiat (horloge)
     this.pendingMessages.update((list) => [
       ...list,
       {
@@ -198,23 +244,86 @@ export class ChatRoom implements OnInit, OnDestroy {
       },
     ]);
 
-    // 2. Upload Drive + enregistrement Firestore en arrière-plan
     this.isUploading.set(true);
     try {
-      const uploaded = await this.drive.uploadFile(user.driveFolderId, payload.subFolder, payload.file);
-      this.removePending(tempId);
-      if (uploaded) {
+      // 2. IMAGES / PHOTOS : compression locale -> envoi direct Firestore (toujours visible)
+      if (type === 'image') {
+        let dataUrl = await this.compressChatImage(payload.file, 1080, 0.78);
+        if (dataUrl.length >= 900_000) {
+          dataUrl = await this.compressChatImage(payload.file, 720, 0.65);
+        }
+
         await this.firestore.sendMessage(this.chatId(), {
           senderUid: user.uid,
           senderName: user.username,
-          type,
-          mediaUrl: uploaded.url,
+          type: 'image',
+          mediaUrl: dataUrl,
           fileName: payload.file.name,
           time,
           status: 'sent',
         });
+
+        if (user.driveFolderId) {
+          this.drive.uploadFile(user.driveFolderId, 'Medias', payload.file).catch(() => { });
+        }
+        return;
       }
+
+      // 3. PETITES VIDÉOS & DOCUMENTS (<= ~650 Ko) : envoi direct Firestore
+      if (payload.file.size <= 650_000) {
+        const dataUrl = await this.fileToDataUrl(payload.file);
+        if (dataUrl.length < 900_000) {
+          await this.firestore.sendMessage(this.chatId(), {
+            senderUid: user.uid,
+            senderName: user.username,
+            type,
+            mediaUrl: dataUrl,
+            fileName: payload.file.name,
+            time,
+            status: 'sent',
+          });
+
+          if (user.driveFolderId) {
+            this.drive.uploadFile(user.driveFolderId, driveFolder, payload.file).catch(() => { });
+          }
+          return;
+        }
+      }
+
+      // 4. VIDÉOS & GROS DOCUMENTS (> 650 Ko) : passage obligatoire par Google Drive
+      let folderId = user.driveFolderId;
+      if (!folderId) {
+        folderId = await this.drive.createUserFolder(user.uid, user.username, user.email);
+        if (folderId) {
+          await this.authService.updateUserProfile({ driveFolderId: folderId });
+        }
+      }
+
+      if (!folderId) {
+        alert('Dossier Google Drive introuvable pour ce fichier volumineux (> 650 Ko).');
+        return;
+      }
+
+      const uploaded = await this.drive.uploadFile(folderId, driveFolder, payload.file);
+      if (!uploaded?.url) {
+        alert('Google Drive n’a pas renvoyé de lien pour ce fichier. Vérifie drive.ts / Apps Script.');
+        return;
+      }
+
+      await this.firestore.sendMessage(this.chatId(), {
+        senderUid: user.uid,
+        senderName: user.username,
+        type,
+        mediaUrl: uploaded.url,
+        fileName: payload.file.name,
+        time,
+        status: 'sent',
+      });
+    } catch (err) {
+      console.error('Erreur envoi fichier :', err);
+      alert('Impossible d’envoyer ce fichier.');
     } finally {
+      this.removePending(tempId);
       URL.revokeObjectURL(localUrl);
       this.isUploading.set(false);
     }
@@ -321,6 +430,52 @@ export class ChatRoom implements OnInit, OnDestroy {
       const typingMap = snap.data()?.['typing'] || {};
       this.isContactTyping.set(Boolean(typingMap[otherUid]));
     });
+  }
+
+  recentMedia = computed(() =>
+    this.messages()
+      .filter((m) => m.type === 'image' && Boolean(m.mediaUrl))
+      .map((m) => m.mediaUrl as string)
+      .slice(-8)
+      .reverse()
+  );
+
+  async handleSendRichMessage(payload: RichMessagePayload) {
+    const user = this.authService.userProfile();
+    if (!user) return;
+
+    const reply = this.replyingTo();
+    this.replyingTo.set(null);
+
+    const message: Omit<ChatMessage, 'id'> = {
+      senderUid: user.uid,
+      senderName: user.username,
+      time: this.getCurrentTime(),
+      status: 'sending',
+      ...payload,
+      ...(reply
+        ? {
+          replyTo: {
+            author: reply.senderName,
+            text: reply.text || reply.fileName || 'Message',
+          },
+        }
+        : {}),
+    };
+
+    await this.firestore.sendMessage(this.chatId(), message);
+  }
+
+  async handleVotePoll(ev: { messageId: string; optionId: string }) {
+    const uid = this.authService.userProfile()?.uid;
+    if (!uid) return;
+    await this.firestore.votePoll(this.chatId(), ev.messageId, ev.optionId, uid);
+  }
+
+  async handleToggleEvent(messageId: string) {
+    const uid = this.authService.userProfile()?.uid;
+    if (!uid) return;
+    await this.firestore.toggleEventGoing(this.chatId(), messageId, uid);
   }
 
   ngOnDestroy() {

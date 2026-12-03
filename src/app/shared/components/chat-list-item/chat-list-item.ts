@@ -1,5 +1,6 @@
-import { Component, computed, input, output } from '@angular/core';
-import { ChatActivity, Firestore } from '../../../core/services/firestore';
+import { Component, computed, inject, input, output } from '@angular/core';
+import { ChatActivity } from '../../../core/services/firestore';
+import { LanguageService } from '../../../core/services/language';
 
 export interface ChatListItemData {
   id: string;
@@ -12,7 +13,7 @@ export interface ChatListItemData {
   time: string;
   unreadCount: number;
   activity?: ChatActivity;
-  activityAuthor?: string; // utile pour les groupes (ex: "Aura")
+  activityAuthor?: string;
 }
 
 @Component({
@@ -22,6 +23,8 @@ export interface ChatListItemData {
   styleUrl: './chat-list-item.scss',
 })
 export class ChatListItem {
+  private lang = inject(LanguageService);
+
   item = input.required<ChatListItemData>();
   selectItem = output<string>();
 
@@ -29,10 +32,22 @@ export class ChatListItem {
     const act = this.item().activity;
     if (!act) return '';
 
-    const prefix = this.item().activityAuthor ? `${this.item().activityAuthor} est ` : '';
-    if (act === 'typing') return `${prefix}en train d'écrire...`;
-    if (act === 'recording') return `${prefix}en train d'enregistrer un audio...`;
-    if (act === 'sending_media') return `${prefix}en train d'envoyer un fichier...`;
+    const author = this.item().activityAuthor;
+    if (act === 'typing') {
+      return author
+        ? this.lang.t('activity.typingAuthor', { author })
+        : this.lang.t('activity.typing');
+    }
+    if (act === 'recording') {
+      return author
+        ? this.lang.t('activity.recordingAuthor', { author })
+        : this.lang.t('activity.recording');
+    }
+    if (act === 'sending_media') {
+      return author
+        ? this.lang.t('activity.sendingMediaAuthor', { author })
+        : this.lang.t('activity.sendingMedia');
+    }
     return '';
   });
 }

@@ -1,7 +1,7 @@
 <div class="page-container">
     <div class="items-list">
         @if (filteredCalls().length > 0) {
-        <h2 class="section-title">Récents</h2>
+        <h2 class="section-title">{{ lang.t('lists.recent') }}</h2>
         }
 
         @for (item of filteredCalls(); track item.id) {
@@ -48,11 +48,11 @@
             </button>
         </div>
         } @empty {
-        <p class="empty-state">Aucun appel dans cette catégorie.</p>
+        <p class="empty-state">{{ lang.t('lists.emptyCalls') }}</p>
         }
     </div>
 
-    <button type="button" class="fab" aria-label="Démarrer un appel" routerLink="/select-contact"
+    <button type="button" class="fab" [attr.aria-label]="lang.t('lists.startCall')" routerLink="/select-contact"
         [queryParams]="{ mode: 'call' }">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round">

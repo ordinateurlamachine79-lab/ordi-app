@@ -1,20 +1,31 @@
-import { Component, OnDestroy, input, output, signal } from '@angular/core';
-import { ChatMessage, ChatActivity } from '../../../../core/services/firestore';
+import { Component, ElementRef, OnDestroy, inject, input, output, signal, viewChild } from '@angular/core';
+import { ChatMessage, ChatActivity, RichMessagePayload } from '../../../../core/services/firestore';
 import { FormsModule } from '@angular/forms';
+import { MediaPicker } from '../media-picker/media-picker';
+import { AttachmentDrawer } from '../attachment-drawer/attachment-drawer';
+import { LanguageService } from '../../../../core/services/language';
+
 
 @Component({
   selector: 'app-chat-footer',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, MediaPicker, AttachmentDrawer],
   templateUrl: './chat-footer.html',
   styleUrl: './chat-footer.scss',
 })
 export class ChatFooter implements OnDestroy {
+
+  lang = inject(LanguageService);
+
   sendText = output<string>();
   sendFile = output<{ file: File; subFolder: 'Medias' | 'Documents' }>();
   sendVoice = output<{ file: File; duration: string }>();
+  sendRichMessage = output<RichMessagePayload>();
 
   activityChange = output<ChatActivity>();
+
+  msgInput = viewChild<ElementRef<HTMLInputElement>>('msgInput');
+  recentMedia = input<string[]>([]);
 
   messageText = signal('');
   activeDrawer = signal<'none' | 'attachments' | 'emojis'>('none');
@@ -40,11 +51,11 @@ export class ChatFooter implements OnDestroy {
   private mediaRecorder: MediaRecorder | null = null;
   private audioChunks: Blob[] = [];
 
-  emojis = ['😀', '😂', '🥰', '😎', '🤔', '😅', '😭', '🔥', '👍', '🙏', '❤️', '🎉', '👏', '💯', '🚀', '✨'];
-
   private startWaveCapture(stream: MediaStream) {
     this.stopWaveCapture();
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return;
 
     this.audioCtx = new AudioCtx();
@@ -75,17 +86,34 @@ export class ChatFooter implements OnDestroy {
     }
   }
 
-
   closeDrawers() {
     this.activeDrawer.set('none');
   }
 
   toggleDrawer(drawer: 'attachments' | 'emojis') {
+    const closingEmojis = this.activeDrawer() === 'emojis' && drawer === 'emojis';
     this.activeDrawer.update((curr) => (curr === drawer ? 'none' : drawer));
+    if (closingEmojis) {
+      setTimeout(() => this.msgInput()?.nativeElement.focus(), 50);
+    }
   }
 
   addEmoji(emoji: string) {
     this.messageText.update((t) => t + emoji);
+    this.onInputTyping();
+  }
+
+  handleBackspace() {
+    this.messageText.update((t) => {
+      const chars = Array.from(t);
+      chars.pop();
+      return chars.join('');
+    });
+  }
+
+  onSendRich(payload: RichMessagePayload) {
+    this.activeDrawer.set('none');
+    this.sendRichMessage.emit(payload);
   }
 
   onInputTyping(): void {
@@ -148,7 +176,7 @@ export class ChatFooter implements OnDestroy {
       this.mediaRecorder.ondataavailable = (e) => {
         if (e.data.size > 0) this.audioChunks.push(e.data);
       };
-      this.mediaRecorder.start(250); // 250 ms pour un retour plus rapide
+      this.mediaRecorder.start(250);
       this.recordingState.set('recording');
       this.recordingSeconds.set(0);
       this.liveWaves.set([]);
@@ -171,7 +199,6 @@ export class ChatFooter implements OnDestroy {
       this.isPreviewPlaying.set(false);
       return;
     }
-
     if (this.audioChunks.length === 0) return;
 
     this.stopPreviewAudio();
@@ -215,21 +242,14 @@ export class ChatFooter implements OnDestroy {
     this.audioChunks = [];
     this.recordingState.set('idle');
     this.recordingSeconds.set(0);
-
     this.activityChange.emit(null);
-
     this.stopWaveCapture();
     this.liveWaves.set([]);
     this.stopPreviewAudio();
   }
 
-
-
   sendVoiceMessage() {
-
     this.activityChange.emit(null);
-
-
     if (!this.mediaRecorder) return;
     const duration = this.formattedDuration();
     const mimeType = this.mediaRecorder.mimeType || 'audio/webm';

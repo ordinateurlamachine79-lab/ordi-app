@@ -1,5 +1,6 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { AppLang, LanguageService } from '../../../../core/services/language';
 
 @Component({
   selector: 'app-langue',
@@ -9,18 +10,16 @@ import { Router } from '@angular/router';
 })
 export class Langue {
   private router = inject(Router);
-  selectedLanguage = signal('fr');
+  lang = inject(LanguageService);
 
-  languages = [
-    { code: 'fr', native: 'Français', sub: "langue de l'appareil" },
-    { code: 'en', native: 'English', sub: 'Anglais' },
-    { code: 'ha', native: 'Hausa', sub: 'Haoussa' },
-    { code: 'ar', native: 'العربية', sub: 'Arabe' },
-    { code: 'es', native: 'Español', sub: 'Espagnol' },
-    { code: 'de', native: 'Deutsch', sub: 'Allemand' },
-    { code: 'pt', native: 'Português', sub: 'Portugais' },
-    { code: 'zh', native: '简体中文', sub: 'Chinois simplifié' },
+  languages: { code: AppLang; native: string; subKey: 'lang.frSub' | 'lang.enSub' }[] = [
+    { code: 'fr', native: 'Français', subKey: 'lang.frSub' },
+    { code: 'en', native: 'English', subKey: 'lang.enSub' },
   ];
+
+  selectLanguage(code: AppLang): void {
+    this.lang.setLanguage(code);
+  }
 
   goBack(): void {
     this.router.navigate(['/profil']);

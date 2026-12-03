@@ -1,0 +1,321 @@
+import { Injectable, signal } from '@angular/core';
+
+export type AppLang = 'fr' | 'en';
+
+const TRANSLATIONS = {
+    fr: {
+        'common.back': 'Retour',
+        'common.loading': 'Chargement...',
+        'common.user': 'Utilisateur',
+        'common.group': 'Groupe',
+        'common.search': 'Rechercher',
+        'common.cancel': 'Annuler',
+        'common.save': 'Enregistrer',
+        'common.delete': 'Supprimer',
+        'common.edit': 'Modifier',
+        'common.next': 'Suivant',
+
+        'nav.discussions': 'Discussions',
+        'nav.groups': 'Groupes',
+        'nav.calls': 'Appels',
+        'nav.profile': 'Profil',
+
+        'lang.title': "Langue de l'application",
+        'lang.frSub': "Langue de l'appareil",
+        'lang.enSub': 'Anglais',
+        'lang.currentLabel': "Français (langue de l'appareil)",
+
+        'profil.ordiNumber': 'Numéro OrdiApp',
+        'profil.searchPlaceholder': 'Rechercher dans Profil (ex: bloqués, télécharger, thème)...',
+        'profil.editProfile': 'Modifier le profil',
+        'profil.editProfileDesc': 'Photo, nom, infos, @nom, liens',
+        'profil.account': 'Compte',
+        'profil.accountDesc': 'Notifications de sécurité, changement de numéro',
+        'profil.privacy': 'Confidentialité',
+        'profil.privacyDesc': 'Comptes bloqués, messages éphémères',
+        'profil.disappearing': 'Messages éphémères',
+        'profil.disappearingDesc': 'Délai avant disparition',
+        'profil.blocked': 'Comptes bloqués',
+        'profil.blockedDesc': 'Bloquer ou débloquer un contact',
+        'profil.chats': 'Discussions',
+        'profil.chatsDesc': 'Historique des discussions, sauvegarde',
+        'profil.appearance': 'Apparence',
+        'profil.appearanceDesc': "Thème de la discussion, thème de l'application",
+        'profil.notifications': 'Notifications',
+        'profil.notificationsDesc': 'Sonneries des messages, groupes et appels',
+        'profil.download': "Télécharger l'application",
+        'profil.downloadDesc': 'Android (APK), Apple, Windows',
+        'profil.language': "Langue de l'application",
+        'profil.help': 'Aide et commentaires',
+        'profil.helpDesc': "Pages d'aide, nous contacter, Politique de confidentialité",
+
+        'lists.emptyChats': 'Aucune discussion pour le moment.',
+        'lists.newChat': 'Nouvelle discussion',
+        'lists.newMessage': 'Nouveau message',
+        'lists.emptyGroups': 'Aucun groupe pour le moment.',
+        'lists.newGroup': 'Nouveau groupe',
+        'lists.noMessage': 'Aucun message',
+        'lists.recent': 'Récents',
+        'lists.emptyCalls': 'Aucun appel dans cette catégorie.',
+        'lists.startCall': 'Démarrer un appel',
+
+        'chat.typing': "en train d'écrire...",
+        'chat.members': '{{count}} membres',
+        'chat.today': "Aujourd'hui",
+        'chat.encrypted': 'Les messages et les appels sont chiffrés de bout en bout.',
+        'chat.inContacts': '{{name}} fait partie de vos contacts.',
+        'chat.viewContact': 'Afficher le contact',
+        'chat.mediaLinksDocs': 'Médias, liens et docs',
+        'chat.clearChat': 'Effacer le contenu',
+        'chat.messagePlaceholder': 'Message',
+        'chat.pause': 'Pause',
+        'chat.resume': 'Reprendre',
+        'chat.openMaps': 'Ouvrir dans Google Maps',
+        'chat.openVideo': 'Ouvrir la vidéo',
+        'chat.going': 'Inscrit ({{count}})',
+        'chat.joinEvent': 'Participer ({{count}})',
+        'chat.photo': 'Photo',
+        'chat.voiceMessage': 'Message vocal',
+        'chat.document': 'Document',
+
+        'select.newChat': 'Nouvelle discussion',
+        'select.newGroup': 'Nouveau groupe',
+        'select.newCall': 'Nouvel appel',
+        'select.subtitle': 'Recherchez par numéro à 3 chiffres',
+        'select.groupNamePlaceholder': 'Nom du groupe (ex: Équipe Douala)...',
+        'select.numberPlaceholder': 'Numéro OrdiApp (ex: 104)',
+        'select.find': 'Trouver',
+        'select.userFound': 'Utilisateur trouvé',
+        'select.tapToChat': 'Numéro OrdiApp : {{num}} · Appuyez pour discuter',
+        'select.recentContacts': 'Contacts récents',
+        'select.emptyHint': "Entrez le numéro à 3 chiffres d'un utilisateur pour démarrer un échange.",
+        'select.createGroup': 'Créer le groupe ({{count}})',
+        'select.voiceCallCount': 'Appel vocal ({{count}})',
+        'select.videoCall': 'Appel vidéo',
+        'select.errInvalidNumber': 'Entrez un numéro exact à 3 chiffres.',
+        'select.errNotFound': 'Aucun utilisateur trouvé avec le numéro {{num}}.',
+        'select.errOwnNumber': "C'est votre propre numéro OrdiApp.",
+
+        'call.encrypted': 'Chiffré de bout en bout',
+        'call.calling': 'Appel en cours',
+        'call.connecting': 'Connexion...',
+        'call.speaker': 'Haut-parleur',
+        'call.video': 'Vidéo',
+        'call.mute': 'Désactiver le micro',
+        'call.more': 'Plus',
+        'call.share': 'Partager',
+        'call.end': 'Terminer',
+        'call.shareScreen': "Partager l'écran",
+        'call.sendMessage': 'Envoyer un message',
+        'call.micError': "Impossible d'accéder au micro ou à la caméra.",
+        'select.groupCreated': 'Groupe créé',
+        'call.minimize': 'Réduire',
+        'call.addParticipant': 'Ajouter un participant',
+
+        'header.camera': 'Appareil photo',
+        'header.searchPlaceholder': 'Rechercher...',
+        'header.searchGroupPlaceholder': 'Rechercher un groupe...',
+        'header.searchCallPlaceholder': 'Nom, numéro à 3 chiffres...',
+        'header.filterAllFem': 'Toutes',
+        'header.filterAllMasc': 'Tous',
+        'header.filterUnreadFem': 'Non lues',
+        'header.filterUnreadMasc': 'Non lus',
+        'header.filterMissedCalls': 'Appels manqués',
+        'header.filterFavorites': 'Favoris',
+        'header.clear': 'Effacer',
+        'header.clearCallLog': "Effacer le journal d'appels",
+        'header.settings': 'Paramètres',
+        'header.newGroup': 'Nouveau groupe',
+        'header.markAllRead': 'Tout lire',
+
+        'search.unread': 'Non lus',
+        'search.photos': 'Photos',
+        'search.videos': 'Vidéos',
+        'search.links': 'Liens',
+        'search.audio': 'Audio',
+        'search.documents': 'Documents',
+        'search.contacts': 'Contacts',
+
+        'activity.typing': "en train d'écrire...",
+        'activity.typingAuthor': "{{author}} est en train d'écrire...",
+        'activity.recording': "en train d'enregistrer un audio...",
+        'activity.recordingAuthor': "{{author}} est en train d'enregistrer un audio...",
+        'activity.sendingMedia': "en train d'envoyer un fichier...",
+        'activity.sendingMediaAuthor': "{{author}} est en train d'envoyer un fichier...",
+    },
+    en: {
+        'common.back': 'Back',
+        'common.loading': 'Loading...',
+        'common.user': 'User',
+        'common.group': 'Group',
+        'common.search': 'Search',
+        'common.cancel': 'Cancel',
+        'common.save': 'Save',
+        'common.delete': 'Delete',
+        'common.edit': 'Edit',
+        'common.next': 'Next',
+
+        'nav.discussions': 'Chats',
+        'nav.groups': 'Groups',
+        'nav.calls': 'Calls',
+        'nav.profile': 'Profile',
+
+        'lang.title': 'App language',
+        'lang.frSub': 'French',
+        'lang.enSub': 'Device language',
+        'lang.currentLabel': 'English',
+
+        'profil.ordiNumber': 'OrdiApp Number',
+        'profil.searchPlaceholder': 'Search in Profile (e.g. blocked, download, theme)...',
+        'profil.editProfile': 'Edit profile',
+        'profil.editProfileDesc': 'Photo, name, about, @handle, links',
+        'profil.account': 'Account',
+        'profil.accountDesc': 'Security notifications, change number',
+        'profil.privacy': 'Privacy',
+        'profil.privacyDesc': 'Blocked contacts, disappearing messages',
+        'profil.disappearing': 'Disappearing messages',
+        'profil.disappearingDesc': 'Timer before disappearing',
+        'profil.blocked': 'Blocked contacts',
+        'profil.blockedDesc': 'Block or unblock a contact',
+        'profil.chats': 'Chats',
+        'profil.chatsDesc': 'Chat history, backup',
+        'profil.appearance': 'Appearance',
+        'profil.appearanceDesc': 'Chat theme, app theme',
+        'profil.notifications': 'Notifications',
+        'profil.notificationsDesc': 'Message, group & call tones',
+        'profil.download': 'Download the app',
+        'profil.downloadDesc': 'Android (APK), Apple, Windows',
+        'profil.language': 'App language',
+        'profil.help': 'Help and feedback',
+        'profil.helpDesc': 'Help center, contact us, Privacy Policy',
+
+        'lists.emptyChats': 'No chats yet.',
+        'lists.newChat': 'New chat',
+        'lists.newMessage': 'New message',
+        'lists.emptyGroups': 'No groups yet.',
+        'lists.newGroup': 'New group',
+        'lists.noMessage': 'No messages',
+        'lists.recent': 'Recent',
+        'lists.emptyCalls': 'No calls in this category.',
+        'lists.startCall': 'Start a call',
+
+        'chat.typing': 'typing...',
+        'chat.members': '{{count}} members',
+        'chat.today': 'Today',
+        'chat.encrypted': 'Messages and calls are end-to-end encrypted.',
+        'chat.inContacts': '{{name}} is in your contacts.',
+        'chat.viewContact': 'View contact',
+        'chat.mediaLinksDocs': 'Media, links, and docs',
+        'chat.clearChat': 'Clear chat',
+        'chat.messagePlaceholder': 'Message',
+        'chat.pause': 'Pause',
+        'chat.resume': 'Resume',
+        'chat.openMaps': 'Open in Google Maps',
+        'chat.openVideo': 'Open video',
+        'chat.going': 'Going ({{count}})',
+        'chat.joinEvent': 'Join ({{count}})',
+        'chat.photo': 'Photo',
+        'chat.voiceMessage': 'Voice message',
+        'chat.document': 'Document',
+
+        'select.newChat': 'New chat',
+        'select.newGroup': 'New group',
+        'select.newCall': 'New call',
+        'select.subtitle': 'Search by 3-digit number',
+        'select.groupNamePlaceholder': 'Group name (e.g. Douala Team)...',
+        'select.numberPlaceholder': 'OrdiApp Number (e.g. 104)',
+        'select.find': 'Find',
+        'select.userFound': 'User found',
+        'select.tapToChat': 'OrdiApp Number: {{num}} · Tap to chat',
+        'select.recentContacts': 'Recent contacts',
+        'select.emptyHint': "Enter a user's 3-digit number to start chatting.",
+        'select.createGroup': 'Create group ({{count}})',
+        'select.voiceCallCount': 'Voice call ({{count}})',
+        'select.videoCall': 'Video call',
+        'select.errInvalidNumber': 'Enter an exact 3-digit number.',
+        'select.errNotFound': 'No user found with number {{num}}.',
+        'select.errOwnNumber': 'This is your own OrdiApp number.',
+
+        'call.encrypted': 'End-to-end encrypted',
+        'call.calling': 'Ringing',
+        'call.connecting': 'Connecting...',
+        'call.speaker': 'Speaker',
+        'call.video': 'Video',
+        'call.mute': 'Mute',
+        'call.more': 'More',
+        'call.share': 'Share',
+        'call.end': 'End',
+        'call.shareScreen': 'Share screen',
+        'call.sendMessage': 'Send a message',
+        'call.micError': 'Unable to access microphone or camera.',
+        'select.groupCreated': 'Group created',
+        'call.minimize': 'Minimize',
+        'call.addParticipant': 'Add participant',
+
+        'header.camera': 'Camera',
+        'header.searchPlaceholder': 'Search...',
+        'header.searchGroupPlaceholder': 'Search a group...',
+        'header.searchCallPlaceholder': 'Name, 3-digit number...',
+        'header.filterAllFem': 'All',
+        'header.filterAllMasc': 'All',
+        'header.filterUnreadFem': 'Unread',
+        'header.filterUnreadMasc': 'Unread',
+        'header.filterMissedCalls': 'Missed calls',
+        'header.filterFavorites': 'Favorites',
+        'header.clear': 'Clear',
+        'header.clearCallLog': 'Clear call log',
+        'header.settings': 'Settings',
+        'header.newGroup': 'New group',
+        'header.markAllRead': 'Mark all as read',
+
+        'search.unread': 'Unread',
+        'search.photos': 'Photos',
+        'search.videos': 'Videos',
+        'search.links': 'Links',
+        'search.audio': 'Audio',
+        'search.documents': 'Documents',
+        'search.contacts': 'Contacts',
+
+        'activity.typing': 'typing...',
+        'activity.typingAuthor': '{{author}} is typing...',
+        'activity.recording': 'recording audio...',
+        'activity.recordingAuthor': '{{author}} is recording audio...',
+        'activity.sendingMedia': 'sending a file...',
+        'activity.sendingMediaAuthor': '{{author}} is sending a file...',
+    },
+} as const;
+
+export type TranslationKey = keyof typeof TRANSLATIONS.fr;
+
+@Injectable({ providedIn: 'root' })
+export class LanguageService {
+    private readonly storageKey = 'ordiapp_lang';
+    currentLang = signal<AppLang>(this.loadInitialLang());
+
+    constructor() {
+        document.documentElement.lang = this.currentLang();
+    }
+
+    private loadInitialLang(): AppLang {
+        const saved = localStorage.getItem(this.storageKey);
+        if (saved === 'fr' || saved === 'en') return saved;
+        return navigator.language?.toLowerCase().startsWith('en') ? 'en' : 'fr';
+    }
+
+    setLanguage(lang: AppLang): void {
+        this.currentLang.set(lang);
+        localStorage.setItem(this.storageKey, lang);
+        document.documentElement.lang = lang;
+    }
+
+    t(key: TranslationKey, params?: Record<string, string | number>): string {
+        const dict = TRANSLATIONS[this.currentLang()];
+        let text: string = dict[key] ?? TRANSLATIONS.fr[key] ?? key;
+        if (params) {
+            for (const [k, v] of Object.entries(params)) {
+                text = text.replace(`{{${k}}}`, String(v));
+            }
+        }
+        return text;
+    }
+}

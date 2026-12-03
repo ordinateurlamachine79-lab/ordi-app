@@ -4,6 +4,7 @@ import {
     collection,
     doc,
     getDoc,
+    getDocs,
     onSnapshot,
     query,
     serverTimestamp,
@@ -182,9 +183,11 @@ export class CallService {
         const answer = await this.pc!.createAnswer();
         await this.pc!.setLocalDescription(answer);
 
+        // Dans answerCall, remplace l'updateDoc par :
         await updateDoc(callRef, {
             answer: { type: answer.type, sdp: answer.sdp },
             status: 'connected',
+            seenByCallee: true,
         });
 
         this.callState.set('connected');
@@ -211,16 +214,34 @@ export class CallService {
         await updateDoc(doc(firestoreDb, 'calls', callId), {
             status: 'rejected',
             direction: 'missed',
+            seenByCallee: false,
         });
     }
 
-    // 4. Raccrocher
+    // 4. Raccrocher (marque aussi l'appel en manqué s'il n'a pas été décroché)
     async endCall(): Promise<void> {
         const id = this.currentCallId();
         if (id) {
-            await updateDoc(doc(firestoreDb, 'calls', id), { status: 'ended' }).catch(() => { });
+            const wasConnected = this.callState() === 'connected';
+            await updateDoc(doc(firestoreDb, 'calls', id), {
+                status: 'ended',
+                ...(wasConnected ? {} : { direction: 'missed', seenByCallee: false }),
+            }).catch(() => { });
         }
         this.cleanup();
+    }
+
+    // 5. Remettre à zéro le badge des appels manqués
+    async markMissedCallsAsSeen(myUid: string): Promise<void> {
+        const q = query(
+            collection(firestoreDb, 'calls'),
+            where('calleeUid', '==', myUid)
+        );
+        const snap = await getDocs(q);
+        const tasks = snap.docs
+            .filter((d) => d.data()['direction'] === 'missed' && d.data()['seenByCallee'] === false)
+            .map((d) => updateDoc(d.ref, { seenByCallee: true }).catch(() => { }));
+        await Promise.all(tasks);
     }
 
     toggleMute(): void {

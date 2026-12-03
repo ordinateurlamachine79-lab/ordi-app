@@ -17,11 +17,17 @@
     </header>
 
     <main class="phone-body">
-        <h1>Saisissez votre numéro OrdiApp</h1>
+        <h1>{{ passwordRequired() ? 'Entrez votre mot de passe' : 'Saisissez votre numéro OrdiApp' }}</h1>
 
         <p class="subtitle">
+            @if (passwordRequired()) {
+            Un mot de passe de sécurité est activé pour
+            <strong>{{ accountUsername() || ('#' + ordiNumber()) }}</strong>.
+            Validez-le avant l'authentification Google.
+            } @else {
             OrdiApp devra vérifier votre numéro à 3 chiffres avant de vous connecter à votre compte Google.
             <a href="javascript:void(0)" (click)="showHelp()">Quel est mon numéro ?</a>
+            }
         </p>
 
         <div class="input-group">
@@ -39,6 +45,17 @@
                     placeholder="Numéro à 3 chiffres" autofocus />
             </div>
 
+            @if (passwordRequired()) {
+            <div class="password-row">
+                <input [type]="showPassword() ? 'text' : 'password'" [ngModel]="password()"
+                    (ngModelChange)="onPasswordChange($event)" (keyup.enter)="continueToGoogleLogin()"
+                    placeholder="Mot de passe de connexion" autocomplete="current-password" autofocus />
+                <button type="button" class="toggle-pwd-btn" (click)="showPassword.set(!showPassword())">
+                    {{ showPassword() ? 'Masquer' : 'Voir' }}
+                </button>
+            </div>
+            }
+
             @if (errorMsg()) {
             <p class="error-text">{{ errorMsg() }}</p>
             }
@@ -50,9 +67,15 @@
     </main>
 
     <footer class="phone-footer">
-        <button type="button" class="next-btn" [disabled]="!isValidNumber() || isLoading()"
+        <button type="button" class="next-btn" [disabled]="!canSubmit() || isLoading()"
             (click)="continueToGoogleLogin()">
-            {{ isLoading() ? 'Connexion...' : 'Suivant' }}
+            @if (isLoading()) {
+            Vérification...
+            } @else if (passwordRequired()) {
+            Continuer vers Google
+            } @else {
+            Suivant
+            }
         </button>
     </footer>
 </div>

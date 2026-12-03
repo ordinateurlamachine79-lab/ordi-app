@@ -20,6 +20,7 @@
     flex: 1;
 
     .icon-pill {
+        position: relative;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -27,6 +28,24 @@
         height: 30px;
         border-radius: 16px;
         transition: background-color 0.2s ease;
+    }
+
+    .nav-badge {
+        position: absolute;
+        top: -4px;
+        right: 8px;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background-color: #a63a3a;
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 18px;
+        text-align: center;
+        border: 2px solid #ffffff;
+        box-sizing: content-box;
     }
 
     &.active {

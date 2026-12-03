@@ -1,4 +1,3 @@
-<!-- 3) Pied de page -->
 <footer class="chat-footer">
     @if (recordingState() === 'idle') {
     @if (replyingTo(); as reply) {
@@ -7,7 +6,7 @@
             <span class="reply-preview-author">{{ reply.senderName }}</span>
             <span class="reply-preview-text">
                 {{ reply.text || (reply.type === 'image' ? 'Photo' : reply.type === 'audio' ? 'Message vocal' :
-                reply.fileName || 'Document') }}
+                reply.type === 'gif' ? 'GIF' : reply.type === 'sticker' ? 'Sticker' : reply.fileName || 'Message') }}
             </span>
         </div>
         <button type="button" class="close-reply-btn" (click)="cancelReply.emit()" aria-label="Annuler la réponse">
@@ -18,6 +17,7 @@
         </button>
     </div>
     }
+
     <div class="input-row">
         <div class="input-pill">
             <!-- Trombone -->
@@ -31,6 +31,13 @@
 
             <!-- Emoji / Clavier -->
             <button type="button" class="pill-btn" (click)="toggleDrawer('emojis')" aria-label="Emojis">
+                @if (activeDrawer() === 'emojis') {
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#54656f" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="4" width="20" height="16" rx="2" />
+                    <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10" />
+                </svg>
+                } @else {
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#54656f" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10" />
@@ -38,13 +45,16 @@
                     <line x1="9" y1="9" x2="9.01" y2="9" />
                     <line x1="15" y1="9" x2="15.01" y2="9" />
                 </svg>
+                }
             </button>
 
-            <input type="text" placeholder="Message" [ngModel]="messageText()" (ngModelChange)="messageText.set($event)"
-                (input)="onInputTyping()" (keydown.enter)="onSendText()" />
+            <input #msgInput type="text" [placeholder]="lang.t('chat.messagePlaceholder')" [ngModel]="messageText()"
+                (ngModelChange)="messageText.set($event)" (focus)="closeDrawers()" (input)="onInputTyping()"
+                (keydown.enter)="onSendText()" />
+
             <!-- Caméra (masquée quand on tape) -->
             @if (!messageText().trim()) {
-            <button type="button" class="pill-btn" aria-label="Appareil photo">
+            <button type="button" class="pill-btn" (click)="cameraInput.click()" aria-label="Appareil photo">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#54656f" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round">
                     <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
@@ -74,7 +84,7 @@
         }
     </div>
     } @else {
-    <!-- Panneau d'enregistrement vocal (en cours / en pause) -->
+    <!-- Panneau d'enregistrement vocal -->
     <div class="recording-panel">
         <div class="recording-top">
             @if (recordingState() === 'paused') {
@@ -118,9 +128,9 @@
             </button>
 
             @if (recordingState() === 'recording') {
-            <button type="button" class="pause-pill" (click)="pauseRecording()">Pause</button>
+            <button type="button" class="pause-pill" (click)="pauseRecording()">{{ lang.t('chat.pause') }}</button>
             } @else {
-            <button type="button" class="pause-pill resume" (click)="resumeRecording()">Reprendre</button>
+            <button type="button" class="pause-pill resume" (click)="resumeRecording()">{{ lang.t('chat.resume') }}</button>
             }
 
             <button type="button" class="action-circle" (click)="sendVoiceMessage()" aria-label="Envoyer le vocal">
@@ -132,33 +142,19 @@
     </div>
     }
 
-    <input #photoInput type="file" accept="image/*" hidden (change)="onFileSelected($event, 'Medias')" />
-    <input #docInput type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.zip" hidden
-        (change)="onFileSelected($event, 'Documents')" />
+    <input #photoInput type="file" accept="image/*,video/*" hidden (change)="onFileSelected($event, 'Medias')" /> <input
+        #cameraInput type="file" accept="image/*" capture="environment" hidden
+        (change)="onFileSelected($event, 'Medias')" />
+    <input #docInput type="file" hidden (change)="onFileSelected($event, 'Documents')" />
 
-    <!-- Tiroir Pièces jointes -->
     @if (activeDrawer() === 'attachments') {
-    <div class="drawer attachments-grid">
-        <button type="button" class="attach-item" (click)="photoInput.click()"><span
-                class="attach-icon blue">Gal</span><span>Galerie</span></button>
-        <button type="button" class="attach-item"><span class="attach-icon pink">Cam</span><span>Caméra</span></button>
-        <button type="button" class="attach-item"><span
-                class="attach-icon green">Loc</span><span>Localisation</span></button>
-        <button type="button" class="attach-item"><span class="attach-icon cyan">Con</span><span>Contact</span></button>
-        <button type="button" class="attach-item" (click)="docInput.click()"><span
-                class="attach-icon purple">Doc</span><span>Document</span></button>
-        <button type="button" class="attach-item"><span
-                class="attach-icon orange">Son</span><span>Sondage</span></button>
-    </div>
+    <app-attachment-drawer [recentMedia]="recentMedia()" (pickGallery)="photoInput.click()"
+        (pickCamera)="cameraInput.click()" (pickDocument)="docInput.click()" (sendRich)="onSendRich($event)"
+        (closeDrawer)="closeDrawers()" />
     }
 
-
-    <!-- Tiroir Emojis -->
     @if (activeDrawer() === 'emojis') {
-    <div class="drawer emoji-grid">
-        @for (emoji of emojis; track emoji) {
-        <button type="button" class="emoji-btn" (click)="addEmoji(emoji)">{{ emoji }}</button>
-        }
-    </div>
+    <app-media-picker (selectEmoji)="addEmoji($event)" (backspace)="handleBackspace()"
+        (sendMedia)="onSendRich($event)" />
     }
 </footer>

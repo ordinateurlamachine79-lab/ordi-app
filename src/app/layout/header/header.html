@@ -6,7 +6,7 @@
         <h1 class="brand-title">OrdiApp</h1>
 
         <div class="header-actions">
-            <button type="button" class="icon-btn" aria-label="Appareil photo">
+            <button type="button" class="icon-btn" [attr.aria-label]="lang.t('header.camera')">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round">
                     <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
@@ -32,15 +32,15 @@
                 <circle cx="11" cy="11" r="8" />
                 <line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
-            <span class="search-placeholder">Rechercher...</span>
+            <span class="search-placeholder">{{ lang.t('header.searchPlaceholder') }}</span>
         </div>
     </div>
     } @else {
     <div class="header-top">
-        <h1 class="page-title">{{ currentRoute() === 'groupes' ? 'Groupes' : 'Appels' }}</h1>
+        <h1 class="page-title">{{ currentRoute() === 'groupes' ? lang.t('nav.groups') : lang.t('nav.calls') }}</h1>
 
         <div class="header-actions">
-            <button type="button" class="icon-btn" aria-label="Rechercher" (click)="openSearch()">
+            <button type="button" class="icon-btn" [attr.aria-label]="lang.t('common.search')" (click)="openSearch()">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="11" cy="11" r="8" />
@@ -59,34 +59,34 @@
     </div>
     }
 
-    <!-- BLOC DES 3 BOUTONS DE FILTRES (VISIBLE SUR TOUTES LES PAGES) -->
+    <!-- BLOC DES 3 BOUTONS DE FILTRES -->
     <div class="filters-bar">
         <button type="button" class="filter-chip" [class.active]="searchService.activeFilter() === 'all'"
             (click)="searchService.setFilter('all')">
-            {{ currentRoute() === 'discussions' ? 'Toutes' : 'Tous' }}
+            {{ currentRoute() === 'discussions' ? lang.t('header.filterAllFem') : lang.t('header.filterAllMasc') }}
         </button>
 
         <button type="button" class="filter-chip" [class.active]="searchService.activeFilter() === 'unread'"
             (click)="searchService.setFilter('unread')">
             @if (currentRoute() === 'discussions') {
-            Non lues
+            {{ lang.t('header.filterUnreadFem') }}
             } @else if (currentRoute() === 'groupes') {
-            Non lus
+            {{ lang.t('header.filterUnreadMasc') }}
             } @else {
-            Appels Manqués
+            {{ lang.t('header.filterMissedCalls') }}
             }
         </button>
 
         <button type="button" class="filter-chip" [class.active]="searchService.activeFilter() === 'favorites'"
             (click)="searchService.setFilter('favorites')">
-            Favoris
+            {{ lang.t('header.filterFavorites') }}
         </button>
     </div>
     } @else {
-    <!-- MODE RECHERCHE ACTIF (LE BLOC SUPÉRIEUR ET LES 3 FILTRES DISPARAISSENT) -->
+    <!-- MODE RECHERCHE ACTIF -->
     <div class="search-block full-replace">
         <div class="search-pill">
-            <button type="button" class="back-btn" aria-label="Retour" (click)="closeSearch()">
+            <button type="button" class="back-btn" [attr.aria-label]="lang.t('common.back')" (click)="closeSearch()">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#111b21" stroke-width="2.2"
                     stroke-linecap="round" stroke-linejoin="round">
                     <line x1="19" y1="12" x2="5" y2="12" />
@@ -95,15 +95,16 @@
             </button>
 
             @if (searchService.searchType() !== 'all') {
-            <span class="active-filter-badge">{{ searchService.activeChipLabel() }}</span>
+            <span class="active-filter-badge">{{ getChipLabel(searchService.searchType()) }}</span>
             }
 
             <input type="text" [ngModel]="searchService.query()" (ngModelChange)="searchService.query.set($event)"
-                [placeholder]="currentRoute() === 'groupes' ? 'Rechercher un groupe...' : currentRoute() === 'appels' ? 'Nom, numéro à 3 chiffres...' : 'Rechercher...'"
+                [placeholder]="currentRoute() === 'groupes' ? lang.t('header.searchGroupPlaceholder') : currentRoute() === 'appels' ? lang.t('header.searchCallPlaceholder') : lang.t('header.searchPlaceholder')"
                 autofocus />
 
             @if (searchService.query() || searchService.searchType() !== 'all') {
-            <button type="button" class="back-btn" aria-label="Effacer" (click)="searchService.clearInput()">
+            <button type="button" class="back-btn" [attr.aria-label]="lang.t('header.clear')"
+                (click)="searchService.clearInput()">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#54656f" stroke-width="2.2"
                     stroke-linecap="round">
                     <path d="M18 6L6 18M6 6l12 12" />
@@ -112,7 +113,7 @@
             }
         </div>
 
-        <!-- Filtres typés avec icônes SVG (Discussions & Groupes) -->
+        <!-- Filtres typés avec icônes SVG -->
         @if (currentRoute() !== 'appels' && searchService.searchType() === 'all') {
         <div class="search-type-chips">
             @for (chip of searchService.searchChips; track chip.id) {
@@ -151,7 +152,7 @@
                     }
                     }
                 </svg>
-                <span>{{ chip.label }}</span>
+                <span>{{ getChipLabel(chip.id) }}</span>
             </button>
             }
         </div>
@@ -164,12 +165,12 @@
     <div class="menu-backdrop" (click)="toggleMenu()"></div>
     <div class="dropdown-menu">
         @if (currentRoute() === 'appels') {
-        <button type="button">Effacer le journal d'appels</button>
-        <button type="button" (click)="goToSettings()">Paramètres</button>
+        <button type="button">{{ lang.t('header.clearCallLog') }}</button>
+        <button type="button" (click)="goToSettings()">{{ lang.t('header.settings') }}</button>
         } @else {
-        <button type="button" (click)="onNewGroup()">Nouveau groupe</button>
-        <button type="button" (click)="onMarkAllRead()">Tout lire</button>
-        <button type="button" (click)="goToSettings()">Paramètres</button>
+        <button type="button" (click)="onNewGroup()">{{ lang.t('header.newGroup') }}</button>
+        <button type="button" (click)="onMarkAllRead()">{{ lang.t('header.markAllRead') }}</button>
+        <button type="button" (click)="goToSettings()">{{ lang.t('header.settings') }}</button>
         }
     </div>
     }

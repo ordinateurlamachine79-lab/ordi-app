@@ -3,6 +3,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { filter } from 'rxjs/operators';
 import { SearchService } from '../../core/services/search';
+import { LanguageService, TranslationKey } from '../../core/services/language';
 
 @Component({
   selector: 'app-header',
@@ -14,6 +15,7 @@ import { SearchService } from '../../core/services/search';
 export class Header {
   private router = inject(Router);
   searchService = inject(SearchService);
+  lang = inject(LanguageService);
 
   currentRoute = signal<'discussions' | 'groupes' | 'appels'>('discussions');
   isMenuOpen = signal(false);
@@ -37,6 +39,20 @@ export class Header {
     } else {
       this.currentRoute.set('discussions');
     }
+  }
+
+  getChipLabel(id: string): string {
+    const map: Record<string, TranslationKey> = {
+      unread: 'search.unread',
+      photos: 'search.photos',
+      videos: 'search.videos',
+      links: 'search.links',
+      audio: 'search.audio',
+      documents: 'search.documents',
+      contacts: 'search.contacts',
+    };
+    const key = map[id];
+    return key ? this.lang.t(key) : id;
   }
 
   toggleMenu() {

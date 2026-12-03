@@ -13,6 +13,7 @@ import { doc, onSnapshot, Unsubscribe } from 'firebase/firestore';
 import { firestoreDb } from '../../core/firebase.config';
 import { AuthService } from '../../core/services/auth';
 import { CallService } from '../../core/services/call';
+import { LanguageService } from '../../core/services/language';
 
 @Component({
   selector: 'app-call-screen',
@@ -26,6 +27,7 @@ export class CallScreen implements OnInit, OnDestroy {
   private router = inject(Router);
   private authService = inject(AuthService);
   callService = inject(CallService);
+  lang = inject(LanguageService);
 
   localVideo = viewChild<ElementRef<HTMLVideoElement>>('localVideo');
   remoteVideo = viewChild<ElementRef<HTMLVideoElement>>('remoteVideo');
@@ -102,12 +104,11 @@ export class CallScreen implements OnInit, OnDestroy {
       }
     } catch (err) {
       console.error('Erreur démarrage appel:', err);
-      alert('Impossible d’accéder au micro ou à la caméra.');
+      alert(this.lang.t('call.micError'));
       this.router.navigate(['/appels']);
     }
   }
 
-  // Écoute en temps réel la photo et le statut en ligne / hors ligne du correspondant
   private listenToCalleeStatus(calleeUid: string): void {
     this.userUnsub = onSnapshot(doc(firestoreDb, 'users', calleeUid), (snap) => {
       if (!snap.exists()) return;
@@ -129,9 +130,9 @@ export class CallScreen implements OnInit, OnDestroy {
     const state = this.callService.callState();
     if (state === 'connected') return this.formattedTime();
     if (state === 'calling') {
-      return this.isCalleeOnline() ? 'Appel en cours' : 'Connexion...';
+      return this.isCalleeOnline() ? this.lang.t('call.calling') : this.lang.t('call.connecting');
     }
-    return 'Connexion...';
+    return this.lang.t('call.connecting');
   }
 
   toggleMute() {

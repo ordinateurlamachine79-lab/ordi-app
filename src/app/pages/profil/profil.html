@@ -2,7 +2,7 @@
 
     <div class="profil-banner">
         <div class="banner-actions">
-            <button type="button" class="icon-btn" (click)="goBack()" aria-label="Retour">
+            <button type="button" class="icon-btn" (click)="goBack()" [attr.aria-label]="lang.t('common.back')">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round">
                     <line x1="19" y1="12" x2="5" y2="12" />
@@ -11,7 +11,8 @@
             </button>
 
             <div class="right-icons">
-                <button type="button" class="icon-btn" aria-label="Rechercher" (click)="searchOpen.set(!searchOpen())">
+                <button type="button" class="icon-btn" [attr.aria-label]="lang.t('common.search')"
+                    (click)="searchOpen.set(!searchOpen())">
                     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="11" cy="11" r="8" />
@@ -28,7 +29,8 @@
                         <path d="M21 14v7h-7" />
                     </svg>
                 </button>
-                <button type="button" class="icon-btn" aria-label="Modifier" routerLink="/profil/edit">
+                <button type="button" class="icon-btn" [attr.aria-label]="lang.t('common.edit')"
+                    routerLink="/profil/edit">
                     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 20h9" />
@@ -42,7 +44,7 @@
     @if (searchOpen()) {
     <div class="profil-search-box">
         <input type="search" [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)"
-            placeholder="Rechercher dans Profil (ex: bloqués, télécharger, thème)..." autofocus />
+            [placeholder]="lang.t('profil.searchPlaceholder')" autofocus />
         @for (item of filteredFeatures(); track item.title) {
         <button type="button" class="search-result-row" (click)="openFeature(item)">
             <strong>{{ item.title }}</strong>
@@ -64,13 +66,12 @@
             </div>
             <h2 class="profil-name">{{ authService.userProfile()?.username || 'Ordinateur La Machine' }}</h2>
             <span class="profil-handle">
-                Numéro OrdiApp : <strong>{{ authService.userProfile()?.ordiNumber || '---' }}</strong>
+                {{ lang.t('profil.ordiNumber') }} : <strong>{{ authService.userProfile()?.ordiNumber || '---'
+                    }}</strong>
             </span>
         </div>
 
-        <!-- Liste des 8 boutons reliés chacun à sa page Angular -->
         <div class="settings-list">
-            <!-- 1. Compte -->
             <button type="button" class="settings-row" routerLink="/profil/compte">
                 <span class="row-icon">
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -81,12 +82,11 @@
                     </svg>
                 </span>
                 <div class="row-text">
-                    <span class="row-title">Compte</span>
-                    <span class="row-sub">Notifications de sécurité, changement de numéro</span>
+                    <span class="row-title">{{ lang.t('profil.account') }}</span>
+                    <span class="row-sub">{{ lang.t('profil.accountDesc') }}</span>
                 </div>
             </button>
 
-            <!-- 2. Confidentialité -->
             <button type="button" class="settings-row" routerLink="/profil/confidentialite">
                 <span class="row-icon">
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -96,12 +96,11 @@
                     </svg>
                 </span>
                 <div class="row-text">
-                    <span class="row-title">Confidentialité</span>
-                    <span class="row-sub">Comptes bloqués, messages éphémères</span>
+                    <span class="row-title">{{ lang.t('profil.privacy') }}</span>
+                    <span class="row-sub">{{ lang.t('profil.privacyDesc') }}</span>
                 </div>
             </button>
 
-            <!-- 3. Discussions -->
             <button type="button" class="settings-row" routerLink="/profil/discussions">
                 <span class="row-icon">
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -112,12 +111,11 @@
                     </svg>
                 </span>
                 <div class="row-text">
-                    <span class="row-title">Discussions</span>
-                    <span class="row-sub">Historique des discussions, sauvegarde</span>
+                    <span class="row-title">{{ lang.t('profil.chats') }}</span>
+                    <span class="row-sub">{{ lang.t('profil.chatsDesc') }}</span>
                 </div>
             </button>
 
-            <!-- 4. Apparence -->
             <button type="button" class="settings-row" routerLink="/profil/apparence">
                 <span class="row-icon">
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -131,12 +129,11 @@
                     </svg>
                 </span>
                 <div class="row-text">
-                    <span class="row-title">Apparence</span>
-                    <span class="row-sub">Thème de la discussion, thème de l'application</span>
+                    <span class="row-title">{{ lang.t('profil.appearance') }}</span>
+                    <span class="row-sub">{{ lang.t('profil.appearanceDesc') }}</span>
                 </div>
             </button>
 
-            <!-- 5. Notifications -->
             <button type="button" class="settings-row" routerLink="/profil/notifications">
                 <span class="row-icon">
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -146,12 +143,11 @@
                     </svg>
                 </span>
                 <div class="row-text">
-                    <span class="row-title">Notifications</span>
-                    <span class="row-sub">Sonneries des messages, groupes et appels</span>
+                    <span class="row-title">{{ lang.t('profil.notifications') }}</span>
+                    <span class="row-sub">{{ lang.t('profil.notificationsDesc') }}</span>
                 </div>
             </button>
 
-            <!-- 6. Télécharger l'application (NOUVEAU après Notifications) -->
             <button type="button" class="settings-row" routerLink="/profil/telecharger">
                 <span class="row-icon">
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -162,12 +158,11 @@
                     </svg>
                 </span>
                 <div class="row-text">
-                    <span class="row-title">Télécharger l'application</span>
-                    <span class="row-sub">Android (APK), Apple, Windows</span>
+                    <span class="row-title">{{ lang.t('profil.download') }}</span>
+                    <span class="row-sub">{{ lang.t('profil.downloadDesc') }}</span>
                 </div>
             </button>
 
-            <!-- 7. Langue de l'application -->
             <button type="button" class="settings-row" routerLink="/profil/langue">
                 <span class="row-icon">
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -179,12 +174,11 @@
                     </svg>
                 </span>
                 <div class="row-text">
-                    <span class="row-title">Langue de l'application</span>
+                    <span class="row-title">{{ lang.t('profil.language') }}</span>
                     <span class="row-sub">{{ getLanguageLabel() }}</span>
                 </div>
             </button>
 
-            <!-- 8. Aide et commentaires -->
             <button type="button" class="settings-row" routerLink="/profil/aide">
                 <span class="row-icon">
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -195,8 +189,8 @@
                     </svg>
                 </span>
                 <div class="row-text">
-                    <span class="row-title">Aide et commentaires</span>
-                    <span class="row-sub">Pages d'aide, nous contacter, Politique de confidentialité</span>
+                    <span class="row-title">{{ lang.t('profil.help') }}</span>
+                    <span class="row-sub">{{ lang.t('profil.helpDesc') }}</span>
                 </div>
             </button>
         </div>
