@@ -2,12 +2,15 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
+import { PushNotifications } from '@capacitor/push-notifications';
 import {
+    arrayUnion,
     collection,
     doc,
     getDoc,
     onSnapshot,
     query,
+    setDoc,
     Unsubscribe,
     where,
 } from 'firebase/firestore';
@@ -39,6 +42,7 @@ export class NotificationService {
     private audioCtx: AudioContext | null = null;
     private bannerTimer: ReturnType<typeof setTimeout> | null = null;
     private nativeReady = false;
+    private pushListenersAttached = false;
 
     constructor() {
         this.setupAudioUnlock();
@@ -84,7 +88,7 @@ export class NotificationService {
                 id: 'ordiapp_messages',
                 name: 'Messages OrdiApp',
                 description: 'Notifications des nouveaux messages et groupes',
-                importance: 5, // Haute priorité : bannière flottante + sonnerie Android
+                importance: 5,
                 visibility: 1,
                 vibration: true,
             });
@@ -102,7 +106,49 @@ export class NotificationService {
         }
     }
 
-    // Écoute globale lancée depuis app.ts dès la connexion
+    private async registerDeviceForPush(myUid: string): Promise<void> {
+        if (!Capacitor.isNativePlatform()) return;
+        try {
+            let perm = await PushNotifications.checkPermissions();
+            if (perm.receive === 'prompt') {
+                perm = await PushNotifications.requestPermissions();
+            }
+            if (perm.receive !== 'granted') return;
+
+            if (!this.pushListenersAttached) {
+                this.pushListenersAttached = true;
+
+                await PushNotifications.addListener('registration', async (token) => {
+                    const uid = this.listeningUid;
+                    if (!uid || !token.value) return;
+                    await setDoc(
+                        doc(firestoreDb, 'users', uid),
+                        {
+                            fcmToken: token.value,
+                            fcmTokens: arrayUnion(token.value),
+                        },
+                        { merge: true }
+                    ).catch(() => { });
+                });
+
+                await PushNotifications.addListener('registrationError', (err) => {
+                    console.error('Erreur enregistrement FCM :', err);
+                });
+
+                await PushNotifications.addListener('pushNotificationActionPerformed', (action) => {
+                    const chatId = action.notification?.data?.['chatId'] as string | undefined;
+                    if (chatId) {
+                        this.router.navigate(['/chat', chatId]);
+                    }
+                });
+            }
+
+            await PushNotifications.register();
+        } catch (err) {
+            console.error('Erreur init PushNotifications :', err);
+        }
+    }
+
     startListening(myUid: string): void {
         if (this.listeningUid === myUid) return;
         this.stopListening();
@@ -111,7 +157,9 @@ export class NotificationService {
         this.initializedChats = false;
         this.initializedGroups = false;
         this.knownKeys.clear();
+
         this.requestPermission();
+        this.registerDeviceForPush(myUid);
 
         // 1. Discussions privées
         const chatsQuery = query(
@@ -214,24 +262,20 @@ export class NotificationService {
     }
 
     async notifyNewMessage(params: InAppNotification): Promise<void> {
-        // Ne pas notifier si on est déjà dans cette discussion avec l'écran actif
         const isViewingThisChat =
             this.router.url.includes(`/chat/${params.chatId}`) &&
             document.visibilityState === 'visible';
         if (isViewingThisChat) return;
 
-        // 1. Sonnerie + vibration immédiates
         this.playNotificationSound();
         if ('vibrate' in navigator) {
             navigator.vibrate([150, 80, 150]);
         }
 
-        // 2. Bannière flottante style WhatsApp quand l'utilisateur est dans l'app
         if (document.visibilityState === 'visible') {
             this.showInAppBanner(params);
         }
 
-        // 3. Notification système native Android (APK)
         if (Capacitor.isNativePlatform()) {
             if (!this.nativeReady) {
                 await this.initNativeNotifications();
@@ -254,7 +298,6 @@ export class NotificationService {
             return;
         }
 
-        // 4. Notification système navigateur (Web)
         if ('Notification' in window && Notification.permission === 'granted') {
             const notif = new Notification(params.senderName, {
                 body: params.messageText || 'Nouveau message',
@@ -279,7 +322,6 @@ export class NotificationService {
         }, 4500);
     }
 
-    // Double tintement clair style messagerie
     private playNotificationSound(): void {
         try {
             const AudioCtx =

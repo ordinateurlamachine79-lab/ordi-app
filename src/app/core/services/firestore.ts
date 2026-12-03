@@ -65,6 +65,10 @@ export type ChatActivity = 'typing' | 'recording' | 'sending_media' | null;
     providedIn: 'root',
 })
 export class Firestore {
+
+    private readonly pushScriptUrl =
+        'https://script.google.com/macros/s/AKfycbyh5bI9ZPkCSjobsGxKU_c9Xc7Z7skOHj6qtNiRRYHbVNC8Xqv3i8Wk7ngDwawkSuB96g/exec';
+
     listenToMessages(
         chatId: string,
         callback: (messages: ChatMessage[]) => void
@@ -162,12 +166,22 @@ export class Firestore {
                 await updateDoc(chatRef, {
                     [`unreadCounts.${otherUid}`]: increment(1),
                 });
+
+                this.notifyRecipientsByPush([otherUid], {
+                    title: message.senderName,
+                    body: preview,
+                    chatId,
+                }).catch(() => { });
             }
         } else {
             const groupRef = doc(firestoreDb, 'groups', chatId);
             const groupSnap = await getDoc(groupRef);
             if (groupSnap.exists()) {
-                const members: string[] = groupSnap.data()['members'] || [];
+                const groupData = groupSnap.data();
+                const members: string[] = groupData['members'] || [];
+                const groupName: string = groupData['name'] || 'Groupe';
+                const recipientUids = members.filter((uid) => uid !== message.senderUid);
+
                 const updates: Record<string, unknown> = {
                     lastMessage: preview,
                     time: message.time,
@@ -175,14 +189,59 @@ export class Firestore {
                     lastMessageStatus: 'sent',
                     updatedAt: serverTimestamp(),
                 };
-                for (const memberUid of members) {
-                    if (memberUid !== message.senderUid) {
-                        updates[`unreadCounts.${memberUid}`] = increment(1);
-                    }
+                for (const memberUid of recipientUids) {
+                    updates[`unreadCounts.${memberUid}`] = increment(1);
                 }
                 await updateDoc(groupRef, updates);
+
+                if (recipientUids.length > 0) {
+                    this.notifyRecipientsByPush(recipientUids, {
+                        title: groupName,
+                        body: `${message.senderName}: ${preview}`,
+                        chatId,
+                    }).catch(() => { });
+                }
             }
         }
+    }
+
+    private async notifyRecipientsByPush(
+        recipientUids: string[],
+        payload: { title: string; body: string; chatId: string }
+    ): Promise<void> {
+        const tokenSet = new Set<string>();
+
+        await Promise.all(
+            recipientUids.map(async (uid) => {
+                const snap = await getDoc(doc(firestoreDb, 'users', uid));
+                if (!snap.exists()) return;
+                const data = snap.data();
+                if (Array.isArray(data['fcmTokens'])) {
+                    for (const t of data['fcmTokens']) {
+                        if (typeof t === 'string' && t) tokenSet.add(t);
+                    }
+                }
+                if (typeof data['fcmToken'] === 'string' && data['fcmToken']) {
+                    tokenSet.add(data['fcmToken']);
+                }
+            })
+        );
+
+        const tokens = Array.from(tokenSet);
+        if (tokens.length === 0) return;
+
+        await fetch(this.pushScriptUrl, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+                action: 'sendPush',
+                tokens,
+                title: payload.title,
+                body: payload.body,
+                chatId: payload.chatId,
+            }),
+        });
     }
 
     async votePoll(chatId: string, messageId: string, optionId: string, uid: string): Promise<void> {
